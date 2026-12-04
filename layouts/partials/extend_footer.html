@@ -17,10 +17,48 @@
   appendCounter('busuanzi_container_page_pv', 'busuanzi_value_page_pv', 'views');
   appendCounter('busuanzi_container_site_uv', 'busuanzi_value_site_uv', 'visitors');
 
-  var script = document.createElement('script');
-  script.async = true;
-  script.src = 'https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
-  document.head.appendChild(script);
+  var baseUrl = 'https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
+  var maxAttempts = 3;
+  var attempt = 0;
+  var activeScript = null;
+  var retryTimer = null;
+
+  function hasLoaded() {
+    var pv = document.getElementById('busuanzi_value_page_pv');
+    var uv = document.getElementById('busuanzi_value_site_uv');
+    return Boolean((pv && pv.textContent.trim()) || (uv && uv.textContent.trim()));
+  }
+
+  function scheduleRetry(delay) {
+    if (retryTimer) clearTimeout(retryTimer);
+    if (attempt >= maxAttempts) return;
+    retryTimer = setTimeout(function() {
+      if (!hasLoaded()) loadBusuanzi();
+    }, delay);
+  }
+
+  function loadBusuanzi() {
+    if (hasLoaded() || attempt >= maxAttempts) return;
+    attempt += 1;
+
+    if (activeScript && activeScript.parentNode) {
+      activeScript.parentNode.removeChild(activeScript);
+    }
+
+    var script = document.createElement('script');
+    script.async = true;
+    script.referrerPolicy = 'no-referrer-when-downgrade';
+    script.src = attempt === 1 ? baseUrl : baseUrl + '?retry=' + attempt;
+    script.onerror = function() {
+      scheduleRetry(1500 * attempt);
+    };
+    activeScript = script;
+    document.head.appendChild(script);
+
+    scheduleRetry(3500 * attempt);
+  }
+
+  loadBusuanzi();
 })();
 </script>
 
