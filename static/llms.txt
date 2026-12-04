@@ -6,6 +6,8 @@
 - [About / 关于崔亮](https://cuiliang.ai/about/): Cui Liang — Principal Software Manager @ Microsoft, ex-Senior Staff Engineer @ Alibaba Cloud, working on AI Agent infrastructure. GitHub: cuiliang-ai。
 
 ## Core writing
+- [Harness 的边界正在重画：从模型适配到工作编排](https://cuiliang.ai/posts/harness-boundaries-work-orchestration/): 以跨多会话推进的 PR 修复任务为例，讨论 Harness 的状态管理、运行时接入与工作编排，以及执行器交接时的事实保留与任务结束条件。
+- [在 Agent Harness 里，重新遇见分布式系统](https://cuiliang.ai/posts/building-agent-harness-failure-modes/): 借 pi Harness V2 从进程崩溃、状态混写、并发竞态和账目失真四类失效模式，拆解长时 Agent Harness 的持久执行与恢复架构。
 - [AI Agent 工程地图：从 Prompt 到 Outcome](https://cuiliang.ai/posts/prompt-to-outcome-agent-engineering-map/): 两根轴（构造轴 Prompt→Context→Harness、反馈环轴 Loop→Eval→AgentOps→Outcome）+ 四条反馈路径的 Agent 工程全景框架。
 - [用寓言讲 AI 工程系列](https://cuiliang.ai/series/): 用木匠铺寓言讲 Agent 四层工程与 context 腐烂，已多篇。
 - [Anthropic Harness Engineering 实践分析](https://cuiliang.ai/posts/anthropic-harness-engineering/): 四条 Agent 控制原则。
@@ -25,4 +27,4 @@
 - [全部文章归档](https://cuiliang.ai/archives/)
 - [English articles](https://cuiliang.ai/en/posts/code-agent-era-observations/): selected English articles on AI Agent engineering.
 
-Last updated: 2026-07-24
+Last updated: 2026-12-04

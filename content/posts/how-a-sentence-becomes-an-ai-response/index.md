@@ -1,4 +1,4 @@
-﻿---
+---
 title: "一句话是怎么变成 AI 回复的：LLM 的工作原理"
 date: 2026-02-15
 draft: false
