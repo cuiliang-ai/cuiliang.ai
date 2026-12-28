@@ -92,7 +92,7 @@ AI 领域有个经常被提到的词叫 Alignment，中文一般翻译为“对�
 
 ## 原文与参考资料
 
-- Satya Nadella，《A Golden Age for the Living》，发表于 X。
-- Anthropic，更新部分地区的销售限制（2025 年 9 月）及 Project Glasswing（2026 年 4 月）。
-- Anthropic，关于扩大 AI 研究限制的说明（2026 年 12 月 18 日）及 Opus 5.6 和 Sonnet 5.6 发布说明（12 月 21 日）。
-- Fang Wu 的帖子、Sholto Douglas 的回应及 Tom’s Guide 对相关讨论的报道。
+- Satya Nadella，[《A Golden Age for the Living》](https://x.com/satyanadella/status/2137211713187713495)，发表于 X。
+- Anthropic，[更新部分地区的销售限制](https://www.anthropic.com/news/updating-restrictions-of-sales-to-unsupported-regions)（2025 年 9 月）及 [Project Glasswing](https://www.anthropic.com/glasswing)（2026 年 4 月）。
+- Anthropic，[关于扩大 AI 研究限制的说明](https://www.anthropic.com/news/expanding-safeguards-ai-research)（2026 年 12 月 18 日）及 [Opus 5.6 和 Sonnet 5.6 发布说明](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6)（12 月 21 日）。
+- [Fang Wu 的帖子](https://x.com/WUFang40615703/status/2136311263143874671)、[Sholto Douglas 的回应](https://x.com/_sholtodouglas/status/2136543791209455758)及 [Tom’s Guide 对相关讨论的报道](https://www.tomsguide.com/ai/claude/is-anthropics-newest-ai-too-safe-for-its-own-good-users-and-staffers-say-overcaution-is-hurting-productivity)。
