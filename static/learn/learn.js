@@ -230,19 +230,19 @@ simDef('vector','两个力的合成',0,'vector','拖动夹角，沿虚线补全�
  return frame(line(X+x2,Y+y2,X+x1+x2,Y+y2,'#8098b2',1.8,'5 5')+line(X+x1,Y,X+x1+x2,Y+y2,'#8098b2',1.8,'5 5')+arr(X,Y,X+x1,Y,ice,4)+arr(X,Y,X+x2,Y+y2,sea,4)+arr(X+z*x1,Y,X+x2+z*x1,Y+y2,sea,2.4)+arr(X,Y,X+x1+x2,Y+y2,fire,4)+dot(X,Y,5,navy)+txt(107,33,'F₁ = '+f+' N',ice)+txt(250,33,'F₂ = '+g+' N',sea)+txt(460,33,'对角线 · 合力',fire)+txt(304,272,'夹角 '+a+'°'),
  [['合力大小',num(Math.hypot(x1+x2,y2)/k)+' N'],['水平分量',num((x1+x2)/k)+' N'],['竖直分量',num(-y2/k)+' N']],4)
 });
-simDef('force','力、摩擦与加速度',0,'friction','物块从静止开始，取 g = 10 m/s²，简化为最大静摩擦力与滑动摩擦力相等。','先把推力减小，再增大到超过摩擦力上限，哪个时刻出现加速度？','未启动时静摩擦力与推力平衡。超过上限后，滑动摩擦力保持 μmg，合力决定加速度。',[['水平推力','N',0,32,1,14],massParam,['摩擦因数','',0,.8,.05,.3]],([F,m,k],u)=>{
+simDef('force','力、摩擦与加速度',0,'friction','在水平面上用水平力推静止的物块。g 近似取 10 m/s²。为方便比较，这里把最大静摩擦力简化为与滑动摩擦力相等。','逐渐增大推力，什么时候物块才会加速？','竖直方向只有支持力和重力，故 N=mg。未滑动时，静摩擦恰好抵消推力；超过上限后，滑动摩擦力为 μN，剩下的合力使物块加速。',[['水平推力','N',0,32,1,14],massParam,['摩擦因数','',0,.8,.05,.3]],([F,m,k],u)=>{
  let f=Math.min(F,10*m*k),a=(F-f)/m,T=a?Math.sqrt(12/a):3,t=T*u,x=168+(a?258*u*u:0);
  return frame(rect(24,222,571,14,'#b5ccea',navy,1)+seq(39,i=>line(29+14.4*i,235,24+14.4*i,243,navy,1))+rect(x-42,167,84,55,'#ffbc72',navy,6)+txt(x,200,m+' kg')+
  arr(x+1,143,x+1+F*4,143,fire,4)+txt(x+F*2,132,'推力 '+F+' N',fire)+arr(x-2,211,x-2-f*4,211,sea,3)+txt(x-f*2,265,'摩擦 '+num(f)+' N',sea)+txt(308,55,a?'滑动 · 加速前进':'静止 · 水平合力为零',navy,20),
  [['合力',num(F-f)+' N'],['加速度',num(a)+' m/s²'],['速度',num(a*t)+' m/s'],['位移',num(.5*a*t*t)+' m']],T)
 });
-simDef('lift','电梯里的体重秤',0,'lift','人在电梯里随轿厢一起做匀变速直线运动，向上为正，取 g = 10 m/s²。','让电梯向下运动但加速度向上，比较支持力和重力。','视重只看加速度方向。向下减速也是超重，加速度为 −g 时完全失重。',[['初速度','m/s',-8,8,1,-6],['加速度','m/s²',-10,6,1,2],['人的质量','kg',40,80,5,55]],([v,a,m],u)=>{
+simDef('lift','电梯里的体重秤',0,'lift','人随轿厢竖直匀变速运动，只受重力和秤的支持力。向上为正，g 近似取 10 m/s²。','让电梯向下运动但加速度向上，比较支持力和重力。','秤读到的压力大小等于支持力 N。由 N−mg=ma，向下减速时 a>0，读数大于静止时；a=−g 时 N=0，重力仍在。',[['初速度','m/s',-8,8,1,-6],['加速度','m/s²',-10,6,1,2],['人的质量','kg',40,80,5,55]],([v,a,m],u)=>{
  let t=u*2,y=190-(v*t+.5*a*t*t)*1.8,N=m*(10+a),z=y-51;
  return frame(line(75,10,75,281,'#b5c9e5',4)+line(255,10,255,281,'#b5c9e5',4)+rect(88,y-118,155,123,'#f4f9ff')+rect(123,y-12,84,11,'#9ac8df')+helmet(132,y-102,.63)+rect(144,y-49,42,34,'#ff9c58')+
  arr(276,z,276,z-(10+a)*4,ice,4)+arr(304,z,304,z+40,fire,4)+txt(282,37,'N',ice)+txt(329,245,'G',fire)+txt(466,98,'秤的读数')+txt(466,147,num(N)+' N',navy,33)+txt(466,190,N===0?'完全失重':a<0?'失重':a>0?'超重':'平衡',sea,20),
  [['重力',10*m+' N'],['视重',num(N)+' N'],['当前速度',num(v+a*t)+' m/s']],2)
 });
-simDef('circle','圆周运动的两个方向',0,'centripetal','橙色是切向速度，蓝色是指向圆心的加速度。箭长各自按比例缩放。','半径加倍，保持角速度不变，线速度和加速度怎样变化？','两者都加倍。v = ωr，a = ω²r。若保持线速度不变，则 a = v²/r，会减半。',[['轨道半径','m',.5,3,.25,2],['角速度','rad/s',.5,4,.5,2]],([r,w],u)=>{
+simDef('circle','圆周运动的两个方向',0,'centripetal','这里做匀速圆周运动，速率不变，只有速度方向在变。橙色是切向速度，蓝色是指向圆心的加速度。箭长各自按比例缩放。','半径加倍，保持角速度不变，线速度和加速度怎样变化？','两者都加倍。v = ωr，a = ω²r。若保持线速度不变，则 a = v²/r，会减半。',[['轨道半径','m',.5,3,.25,2],['角速度','rad/s',.5,4,.5,2]],([r,w],u)=>{
  let t=tau*u,X=245,Y=144,R=31*r,x=X+R*cs(t),y=Y-R*sn(t),b=10+4*r*w,j=Math.min(.95,w*w/15+.06);
  return frame(dot(X,Y,R,'#e3eeff','#87a9d6',1.6)+line(X,Y,x,y,navy,1.6,'5 4')+dot(X,Y,4,navy)+arr(x,y,x-b*sn(t),y-b*cs(t),fire,3.6)+arr(x,y,x-(x-X)*j,y-(y-Y)*j,ice,3.6)+dot(x,y,9,'#ffbc4c')+txt(458,98,'切向速度 v',fire,18)+txt(457,142,'向心加速度 a',ice,18)+txt(457,185,'相互垂直',navy,15),
  [['线速度',num(r*w)+' m/s'],['向心加速度',num(r*w*w)+' m/s²'],['周期',num(tau/w)+' s']],tau/w)
@@ -255,7 +255,7 @@ simDef('orbit','地球卫星的轨道',0,'orbit','蓝色为固定的近地圆轨
  sat(204+121*cs(th),145-121*sn(th),th,fire)+sat(204+R*cs(ph),145-R*sn(ph),ph,ice)+txt(463,83,'轨道半径',navy)+txt(463,120,r+' R',fire,26)+txt(459,172,'● 近地参考轨道',ice,16)+txt(460,207,'● 可调卫星轨道',fire,16)+txt(465,255,'示意图 · 时间加速','#7385a0',13),
  [['速率',num(Math.sqrt(9.8*6400000/r)/1000)+' km/s'],['周期',num(T,1)+' min'],['引力加速度',num(9.8/r**2)+' m/s²']],T,'min')
 });
-simDef('energy','滑道上的能量转化',0,'energy','小车从光滑直斜面顶端静止滑下。以斜面底端为零势能面，忽略转动，g = 10 m/s²。','相同高度，增加小车质量会怎样影响到达底端的速度？','重力势能、动能都正比于质量，质量从能量等式两端约去。因此末速率只与高度和重力加速度有关。',[['起点高度','m',1,10,.5,6],massParam],([h,m],u)=>{
+simDef('energy','滑道上的能量转化',0,'energy','小车从固定的光滑直斜面顶端静止滑下。以底端为零势能面，忽略转动和空气阻力，g 近似取 10 m/s²。','相同高度，增加小车质量会怎样影响到达底端的速度？','支持力与运动方向垂直，不做功。下降高度 h 损失的重力势能全部变成动能：mgh=½mv²。两边约去质量 m，末速率就只与高度和重力加速度有关。',[['起点高度','m',1,10,.5,6],massParam],([h,m],u)=>{
  let H=h*17,k=u*u,theta=Math.atan(H/315),E=m*10*h,T=Math.sqrt(2*((315/17)**2+h*h)/10/h),x=55+k*315,y=237-H+k*H;
  return frame(pathD(`M55 ${237-H}L370 237H55Z`,navy,2,'#cee2f7')+line(31,238,402,238)+`<g transform="translate(${x} ${y})rotate(${theta*180/pi})">${cart(0,-17,fire)}</g>`+
  txt(120,267,'当前位置高度 '+num(h*(1-k))+' m')+[1-k,k,1].map((z,i)=>rect(419+60*i,62,33,166,'white','#bdcde2',4,1)+rect(419+i*60,228-166*z,33,166*z,[ice,fire,sea][i],'none',4)+txt(436+60*i,254,['势能','动能','总能'][i],navy,15)).join(''),
@@ -266,7 +266,7 @@ simDef('collision','小车碰撞与动量',0,'collision','光滑水平面，甲�
  return frame(line(24,184,591,184)+line(271,53,271,218,'#8ba7ba',1.5,'6 6')+cart(x,167,fire)+cart(y,167,ice)+txt(x,142,'甲',fire,15)+txt(y,142,'乙',ice,15)+arr(x,110,x+12*v,110,fire)+arr(y,93,y+12*w,93,ice)+txt(306,35,post?'碰后 · '+(e===0?'粘连':e===1?'弹性碰撞':'非弹性碰撞'):'碰前 · 甲车向右，乙车静止')+txt(308,258,`总动量 ${num(m*v+n*w)} kg·m/s`,sea,18),
  [['甲车速度',num(v)+' m/s'],['乙车速度',num(w)+' m/s'],['总动能',num(.5*(m*v*v+n*w*w))+' J'],['损失动能',num(8*m-.5*(m*v*v+n*w*w))+' J']],2)
 });
-simDef('spring','水平弹簧振子',2,'restore','无摩擦，振幅固定为 0.20 m。虚线是平衡位置，蓝色箭头表示回复力。','在什么时候合力为零而速率最大？改变质量会改变周期吗？','在平衡点，弹簧回复力为零、速率最大。劲度系数固定时，质量增大使周期按平方根增长。',[massParam,['劲度系数','N/m',10,100,5,50]],([m,k],u)=>{
+simDef('spring','水平弹簧振子',2,'restore','忽略摩擦和弹簧质量，振幅 0.20 m，始终在线性范围内。虚线处为原长，向右为正。蓝箭头和读数表示带方向的力 Fₓ=−kx，大小为 k|x|。','把进度拖到两端和中点，比较位移、回复力的正负。什么时候速率最大？','拉长时 x>0，弹簧向左拉；压短时 x<0，向右推。过平衡点时形变量为零，弹性势能最低。无能量损耗，所以此时动能最大，速率最大。',[massParam,['劲度系数','N/m',10,100,5,50]],([m,k],u)=>{
  let T=tau*Math.sqrt(m/k),a=tau*u,s=.2*cs(a),v=-.2*tau/T*sn(a),x=293+685*s;
  return frame(rect(45,42,12,91,navy)+line(40,132,564,132)+line(293,22,293,150,'#7995bc',1.5,'4 4')+springD(56,108,x-83)+rect(x-27,86,54,45,'#ffbc72')+txt(x,114,m+' kg')+arr(x,65,x-6*k*s,65,ice,3.5)+txt(x,50,'F',ice,16)+plot(55,188,474,78,z=>cs(tau*z),u,'t','位移',-1,1),
  [['位移',num(s,3)+' m'],['回复力',num(-k*s)+' N'],['速度',num(v)+' m/s'],['周期',num(T)+' s']],T)
@@ -319,7 +319,7 @@ simDef('plate','平行板与粒子偏转',1,'deflect','板长 0.20 m，间距 0.
  line(44,145,561,145,navy,1,'6 5')+pathD(curveD(coords),fire,2.6)+dot(...x,8,q>0?fire:q<0?ice:navy)+txt(54,126,'v₀ →')+txt(556,89,'E',navy,18),
  [['场强大小',Math.abs(U)*10+' V/m'],['当前偏移',num(.5*a*(T*u)**2*1000)+' mm'],['结果',hit?'碰到极板':'通过极板']],T*1e6,'μs')
 });
-simDef('circuit','闭合电路与电源功率',1,'emf','调节外电阻，观察电流、端电压与输出功率。移动的橙点表示约定电流方向，动画为示意。','外电阻从小到大变化，电源输出功率在什么地方达到峰值？','R 等于 r 时输出功率达到 ℰ²/(4r)，端电压为电动势的一半。继续增大 R，效率升高，输出功率降低。',[['电动势','V',1,12,.5,6],['内电阻 r','Ω',.5,5,.5,2],['外电阻 R','Ω',.5,15,.5,4]],([e,r,R],u)=>{
+simDef('circuit','闭合电路与电源功率',1,'emf','这里的电源有内阻 r，不是理想恒压电源。只接纯电阻 R，忽略导线电阻。橙点仅示意约定的电流方向。','固定电动势和内阻，让外电阻从小到大变化，输出功率在哪里达到峰值？','电流 I=ℰ/(R+r)，外电阻得到的功率 I²R=ℰ²/[4r+(R−r)²/R]。当 R=r，平方项为零，分母最小，输出功率最大。这时内、外电阻各分走一半电压。',[['电动势','V',1,12,.5,6],['内电阻 r','Ω',.5,5,.5,2],['外电阻 R','Ω',.5,15,.5,4]],([e,r,R],u)=>{
  let I=e/(R+r),U=I*R;
  function along(s){let d=(s%1)*778;if(d<217)return [62+d,56];if(d<389)return [279,56+d-217];if(d<606)return [279-(d-389),228];return [62,228-(d-606)]}
  return frame(pathD('M62 132V56H279V228H62V154',navy,2.8)+seq(12,i=>{let [x,y]=along(i/12+u);return x===62&&y>123&&y<164?'':dot(x,y,3.5,fire,'none')})+line(38,132,86,132,navy,4)+line(50,154,74,154,navy,4)+txt(32,122,'+',fire,18)+txt(33,174,'−',ice,17)+txt(111,150,e+' V')+
@@ -352,7 +352,7 @@ simDef('flux','旋转线圈与感应电动势',1,'ac','从中性面开始，转�
  plot(307,48,251,86,z=>cs(tau*z),u,'t','每匝磁通 Φ',-1,1,ice)+plot(307,188,251,86,z=>sn(tau*z),u,'t','感应电动势 e',-1,1,fire),
  [['每匝磁通',num(1000*phi*cs(a),1)+' mWb'],['电动势',num(E*sn(a))+' V'],['峰值',num(E)+' V'],['周期',num(1/f,3)+' s']],1/f)
 });
-simDef('rod','导体棒切割磁感线',1,'rod','导轨宽 0.50 m，总电阻 2 Ω。磁场向纸内，棒由外力拉着向右匀速运动。','让速率变为两倍，外力需要提供的功率怎样变化？','电动势和电流都加倍，安培力也加倍，外力功率变为四倍。机械功率等于回路发热功率。',[['磁场强度','T',.2,2,.1,1],['棒的速度','m/s',.5,5,.5,3]],([B,v],u)=>{
+simDef('rod','导体棒切割磁感线',1,'rod','导轨宽 0.50 m，闭合回路总电阻 2 Ω。匀强磁场向纸内，棒垂直导轨向右匀速运动。忽略摩擦和自感。','让速率变为两倍，外力需要提供的功率怎样变化？','速率加倍，感应电动势 BLv 和电流都加倍，安培力 BIL 也加倍。匀速时拉力与安培力平衡，故拉力功率 Fv 变为四倍，恰好等于回路发热功率。',[['磁感应强度','T',.2,2,.1,1],['棒的速度','m/s',.5,5,.5,3]],([B,v],u)=>{
  let x=180+318*u,E=B*.5*v,I=E/2,F=B*I*.5;
  return frame(rect(72,65,x-72,166,'#d7e8fa','none')+seq(5,i=>seq(13,j=>txt(99+j*35,91+i*30,'×','#8daed0',16)))+pathD('M562 65H72V231H562',navy,3)+rect(60,119,24,61,'#ffb274')+txt(37,150,'R')+
  rect(x-7,48,14,201,'#75a8e7')+arr(x,137,x,87,sea,3.6)+txt(x+18,110,'I',sea,15)+arr(x,153,x-42-10*F,153,fire,3.2)+txt(x-43,139,'安培力',fire,15)+arr(x,31,x+61,31,ice,3)+txt(x+80,36,'v',ice)+txt(306,275,'磁场垂直纸面向里'),
@@ -2125,56 +2125,56 @@ const coach=(()=>{
     stem:'小宇站在电梯的测力台上，相对台面静止。电梯向上行驶，1 秒内速度从 4 m/s 均匀减到 2 m/s。这一秒内，和电梯静止时相比，测力台的示数会怎样？',
     choices:['变大','变小','不变'],answer:1,
     hints:['把开始和结束时的速度画成两支箭头。它们分别朝哪边，哪支更长？','要让向上的箭头变短，需要加上一支什么方向的箭头？','只画小宇受到的力。要让合力向下，向上的支持力和向下的重力谁更大？'],
-    steps:[['看速度的变化','向上为正。速度从 +4 变成 +2 m/s，所以加速度为 −2 m/s²，指向下方。'],['只给人画受力图','台面向上推人，地球向下拉人。由 N − mg = ma，合力向下时，支持力 N 小于重力。'],['读懂测力台','人对台面的压力与台面对人的支持力大小相等。秤的读数变小，人的重力没有变。']],
+    steps:[['速度朝上，变化朝哪边？','从地面看，小宇随电梯一起运动。向上为正，末速度减初速度，再除以用时：a=(2−4)/1=−2 m/s²。负号说的是加速度向下。'],['只给人画受力图','假设小宇不扶墙，也不拉扶手。台面向上的支持力记作 N，向下的重力是质量 m 乘当地重力加速度大小 g。按牛顿第二定律，合力等于质量乘加速度，所以 N−mg=ma。'],['读懂测力台','静止时合力为零，N=mg。现在合力向下，N 就要小于 mg。人压台面和台面推人是一对相互作用力，大小相等，所以读数变小，重力却没变。']],
     rule:'决定示数的是竖直加速度，不是人往哪儿走。',
     lab:['末速度',0,8,2,'m/s','仍从 4 m/s 开始，历时 1 秒。设质量 50 kg，g 取 10 m/s²。',x=>`示数 ${500+50*(x-4)} N · ${x<4?'小于':x>4?'大于':'等于'}静止时的 500 N`]},
    next:{
     title:'摄像机会触发警报吗？',stem:'竖直的绳吊着 2 kg 的摄像机下降，触地前 1 秒内速率从 3 m/s 均匀减到 1 m/s。拉力超过 22 N 时红灯会亮。这一秒会亮吗？忽略空气阻力，g 取 10 m/s²。',
     choices:['会亮','不会亮','无法判断'],answer:0,
     hints:['向上为正，把两个速度写成带符号的数。','从 −3 变成 −1，速度的变化量是什么方向？','摄像机只受拉力和重力。合力需要多大？'],
-    steps:[['确定方向','速度从 −3 变成 −1 m/s，加速度向上，大小为 2 m/s²。'],['算绳子的拉力','T − mg = ma，故 T = 20 + 4 = 24 N，超过 22 N。']],
+    steps:[['确定方向','向上为正，下降时速度为负。加速度 a=[−1−(−3)]/1=+2 m/s²。速度向下，加速度却向上。'],['算绳子的拉力','忽略空气阻力，只有向上的绳拉力 T 和向下的重力 mg。质量 m=2 kg，按题给的 g 近似算出重力为 20 N。要使摄像机向上加速，拉力还要多出 ma=4 N，故 T=24 N，超过 22 N。']],
     rule:'绳子代替了台面。先看速度如何变化，再判断需要多大的力。'}},
   energy:{name:'机械能',place:'双轨滑道',ref:'energy',caption:'两条轨道 · 等高出发',
    first:{
     title:'一开始更陡，到终点就更快吗？',stem:'两个相同的小滑块从高出终点 5 m 的地方由静止滑下。甲先陡后缓，乙先缓后陡。滑块始终贴着固定的光滑轨道运动，不计空气阻力。到达终点时，谁的速率更大？',
     choices:['甲更快','乙更快','一样快'],answer:2,
     hints:['问的是谁先到，还是谁到达时更快？','分别标出起点和终点。两次下降的高度一样吗？','支持力始终垂直运动方向，谁在做功？它做的功和哪个量有关？'],
-    steps:[['看整个过程','轨道不动，支持力垂直于位移，不做功。只有重力做功。'],['比较两个终点','从静止出发，mgh = ½mv²，消去质量得 v = √(2gh)。两者下降高度相同，末速率相同。'],['别把时间混进来','途中各处速率未必相同。末速率相同，并不意味着同时到达。']],
+    steps:[['看整个过程','光滑表示不计摩擦，也忽略了空气阻力。轨道固定，支持力始终垂直于每一小段位移，不做功。因此只有重力在改变动能。'],['把落差换成速率','设质量为 m，当地重力加速度大小为 g。下降竖直高度 h，重力做功 mgh。初动能为零，这些功全变成末动能 ½mv²。两边约去 m，取正根得末速率 v=√(2gh)。'],['比较两个终点','两边 h 都是 5 m，g 也相同，所以末速率相同。途中各处的速率却未必相同，不能据此判断同时到达。']],
     rule:'只有重力做功时，给定初速，下降高度决定末速率。',
     lab:['共同落差',1,10,5,'m','两条轨道一起改变起点高度，g 取 10 m/s²。',x=>`两者末速率都是 ${Math.sqrt(20*x).toFixed(2)} m/s`]},
    next:{
     title:'长绳上的摆球更快吗？',stem:'两个小球分别系在一长一短的不可伸长轻绳上，都从比各自最低点高 5 cm 的位置静止释放。绳长均大于 5 cm，始终绷紧，悬点固定，不计阻力。经过各自最低点时，谁的速率更大？',
     choices:['长绳的球','短绳的球','一样大'],answer:2,
     hints:['比较的是最低点速率，不是摆动周期。','绳的拉力和球的运动方向是什么关系？','两球从静止开始，各自下降了多高？'],
-    steps:[['判断谁做功','绳子拉力垂直于运动方向，不做功。只有重力做功。'],['比较下降高度','mgh = ½mv²，h 都是 0.05 m，因此最低点速率相等。']],
+    steps:[['判断谁做功','悬点固定、绳长不变，球沿圆弧走。拉力沿半径，每一小段位移沿切线，两者垂直，所以拉力不做功。忽略阻力后只有重力做功。'],['比较下降高度','两球都从静止释放，减少的重力势能 mgh 等于得到的动能 ½mv²。约去质量 m 得 v²=2gh。两球的 g 相同，竖直落差 h 都是 5 cm=0.05 m，因此最低点速率相等。']],
     rule:'绳长和轨道形状都不是这里的关键。先检查有没有其他力做功。'}},
   curve:{name:'圆周运动',place:'谷底过弯',ref:'vertical',caption:'谷底局部 · 半径对比',
    first:{
     title:'弯得更急，推得更用力？',stem:'两个 1 kg 的滑块都从高出谷底 5 m 处静止滑下。固定光滑轨道在谷底的半径分别为甲 5 m、乙 10 m。忽略阻力，g 取 10 m/s²。在谷底，哪边的支持力更大？',
     choices:['甲更大','乙更大','一样大'],answer:0,
     hints:['先只看谷底这一刻，圆心在哪个方向？谁提供向心力？','要求向心加速度 v²/R，除了半径还缺什么？','从释放到谷底只有重力做功。两边的 v² 分别是多少？'],
-    steps:[['从所求量倒推','谷底向上是圆心方向，N − mg = mv²/R。除了半径，还缺谷底速率。'],['回到下滑过程','mgh = ½mv²，所以两者 v² 都是 100 m²/s²。'],['再看谷底瞬间','甲的支持力为 10 + 100/5 = 30 N，乙为 10 + 100/10 = 20 N。向心力是合力，不是第三个力。']],
+    steps:[['从所求量倒推','滑块沿轨道过谷底，圆心在上方。支持力 N 向上、重力 mg 向下。以向上为正，转弯需要的加速度是速率平方除以半径 R，故 N−mg=mv²/R。向心力不是第三个力。'],['回到下滑过程','轨道固定且光滑，支持力不做功，也没有阻力损耗。从静止出发，重力势能的减少量 mgh 等于末动能 ½mv²。竖直落差 h=5 m，两者 v²=2gh=100 m²/s²。'],['再看谷底瞬间','质量 m 都是 1 kg。支持力既要抵消重力，还要提供向上的合力。甲为 10+100/5=30 N，乙为 10+100/10=20 N。']],
     rule:'速率把两段推理连起来：能量看过程，受力看瞬间。',
     lab:['甲的半径',5,20,5,'m','保持落差与质量不变，乙的半径固定为 10 m。',x=>`甲 ${(10+100/x).toFixed(1)} N，乙 20 N · ${x===10?'相等':x<10?'甲更大':'乙更大'}`]},
    next:{
     title:'绳子能撑到最低点吗？',stem:'长 2 m 的不可伸长轻绳一端固定，另一端系着 1 kg 的小球。绳拉直并与竖直向下方向成 60° 时，从静止释放小球。绳最多承受 18 N，忽略空气阻力，g 取 10 m/s²。球能在绳不断的情况下摆到最低点吗？',
     choices:['能','不能','无法判断'],answer:1,
     hints:['先假设球能到达最低点，画出这一刻的受力图。','最低点拉力要抵消重力，还要提供向心力。缺什么量？','下降高度为 2 × (1 − cos60°) m。用它求最低点的速率。'],
-    steps:[['先假设能到达','下降 1 m，拉力不做功。由机械能守恒得 v² = 20 m²/s²。'],['检验假设','最低点需要 T = mg + mv²/L = 20 N。它大于 18 N，所以绳子会在到达前断裂。']],
+    steps:[['先假设绳不断','绳长 L=2 m。释放时球在悬点下方 Lcos60°，最低点在下方 L，所以竖直落差 h=L(1−cos60°)=1 m。'],['落差给出速率','绳长不变，拉力沿半径，垂直于球的运动方向，不做功。忽略阻力，从静止开始，mgh=½mv²，故 v²=2gh=20 m²/s²。'],['检验假设','最低点向上是圆心方向。质量 m=1 kg，绳拉力 T 减重力后才是向心力：T−mg=mv²/L。需要 T=10+20/2=20 N，超过 18 N。拉力从释放时的 mg cos60°=5 N 连续增大，会在到达前超过上限。']],
     rule:'从轨道换成细绳，先找速率，再判断约束力能否满足要求。'}},
   ohm:{name:'直流电路',place:'展柜灯路',ref:'ohm',caption:'理想恒压电源',
    first:{
     title:'多一条路，电流会分走吗？',stem:'一个 6 Ω 的电阻直接接在理想的 6 V 电源上。闭合开关，再并联一个 3 Ω 电阻。原来通过 6 Ω 电阻的电流会怎样？',
     choices:['变大','变小','不变'],answer:2,
     hints:['问的是总电流，还是一条支路上的电流？','沿着导线看，原电阻两端接在哪里？开关闭合后变了吗？','用 I = U/R。对原电阻来说，U 和 R 哪个变了？'],
-    steps:[['圈出研究对象','只看原来的 6 Ω 电阻。开关前后，它都直接连在恒压电源两端。'],['用欧姆定律','通过它的电流一直是 6/6 = 1 A。新支路多出 2 A，电源提供的总电流变成 3 A。']],
+    steps:[['圈出研究对象','忽略导线电阻，理想电源的端电压不随总电流改变。并联的两条支路接在同一对端点上，原电阻两端仍是 6 V。'],['用欧姆定律','对定值电阻，电压 U 与电流 I 的比值就是电阻 R，所以 I=U/R。原支路一直是 6 V÷6 Ω=1 A。新支路多出 6 V÷3 Ω=2 A，电源提供的总电流变成 3 A。']],
     rule:'这里保持不变的是电压。换成有内阻的电源，不能照搬这个结论。',
     lab:['新支路电阻',1,12,3,'Ω','只改新增电阻，电源仍保持 6 V。',x=>`原支路 1 A · 总电流 ${(1+6/x).toFixed(2)} A`]},
    next:{
     title:'另一条灯带会更亮吗？',stem:'展柜的两条灯带并联在理想恒压电源上，灯带可视作定值电阻，亮度由各自的电功率决定。关掉其中一条，剩下那条的亮度会怎样？',
     choices:['变亮','不变','变暗'],answer:1,
     hints:['剩下的灯带两端接在哪里？','它两端电压和自身电阻有变化吗？','用 P = U²/R 比较它消耗的电功率。'],
-    steps:[['看留下的支路','它的电压由理想恒压电源决定，断开另一支路不会改变这个电压。'],['比较功率','电阻不变，P = U²/R 不变，亮度也不变。减少的是电源的总电流。']],
+    steps:[['看留下的支路','并联时两条灯带都直接接到理想恒压电源两端。忽略导线电阻，断开另一支路后，留下这条灯带的电压 U 不变。'],['比较功率','电压表示每单位电荷转移的能量，电流表示每秒通过的电荷量，两者相乘就是每秒消耗的电能，即功率 P=UI。按题设把灯带当作定值电阻，代入 I=U/R 得 P=U²/R。电压和电阻都没变，所以功率和亮度不变。']],
     rule:'先分清支路和整体，再找被电源固定的量。'}},
   paper:{name:'学校作业',place:'作业原题',caption:'用手边的作业就好',
    first:{title:'从你有把握的那一步开始',stem:'挑一道本来就要订正的题，先遮住解析。画图、口述或在纸上列式都可以，不用把题抄进来。',
@@ -2337,7 +2337,7 @@ const coach=(()=>{
    <div class="ct-kicker">${result}</div><h2>${q.choices?q.choices[q.answer]+'。':''}${q.rule}</h2>
    <details><summary>回看题目与我的想法 ${icons('ChevronDown',15)}</summary><p>${q.stem}</p>${a.note?`<p>我的理由：${esc(a.note)}</p>`:''}</details>
    <ol>${q.steps.map(([label,line])=>`<li><strong>${label}</strong><p>${line}</p></li>`).join('')}</ol>
-   ${r.kind==='paper'&&topic?`<div class="ct-tip"><b>本课参考 · ${esc(topic.name)}</b><p>${hlText(topic.formula)}</p>${hlText(topic.trap)}</div>`:''}
+   ${r.kind==='paper'&&topic?`<div class="ct-tip"><b>本课参考 · ${esc(topic.name)}</b>${formulaGuide(topic)}${hlText(topic.trap)}</div>`:''}
    ${button('Edit',icons('ArrowLeft',16)+(r.kind==='paper'?'返回作业题':'返回题目'),'ct-route')}
    ${topic?link('lesson/'+topic.id,icons('BookOpen',16)+' 回到原理 · '+topic.name+icons('ArrowUpRight',15),'ct-route'):''}</div>
    <aside>${experiment(q)}
@@ -2521,6 +2521,33 @@ const badge=(i,t,c='')=>`<span class="badge ${c}">${i?icons(i,14):''}${t}</span>
 const levelChip=q=>`<span class="level level${q.level}">${lev[q.level]}</span>`;
 function hlText(s){return esc(s).replaceAll('丨','|').replaceAll('｜','|').replace(/\^([αβθω])/g,'<sup>$1</sup>').replace(/\^\(([^)]+)\)/g,'<sup>$1</sup>')}
 function math(t){return `<div class="formula">${t.formula.split('　　').map(f=>`<span>${hlText(f)}</span>`).join('')}</div>`}
+function lawNotes(t){
+ return `<dl class="law-notes"><dt>符号与单位</dt><dd>${hlText(t.symbols)}</dd><dt>为什么这样写</dt><dd>${hlText(t.reason)}</dd></dl>`;
+}
+function formulaGuide(t,full=false){
+ if(subject!=='physics')return math(t);
+ const notes=full?lawNotes(t):`<details><summary>看符号、单位和依据 ${icons('ChevronDown',15)}</summary>${lawNotes(t)}</details>`;
+ return `<div class="law-guide"><div class="law-when"><b>先看条件</b>${hlText(t.when)}</div>${math(t)}${notes}</div>`;
+}
+function supportSketch(){
+ return `<figure class="support-sketch"><svg viewBox="0 0 350 164" role="img" aria-label="水平面和光滑斜面上的物块。支持力随接触面转动，始终垂直于面；重力一直竖直向下。">
+ ${[0,-30].map((tilt,i)=>`<g transform="translate(${i?266:84} 79)">
+  <g transform="rotate(${tilt})">
+   <path d="M-69 18H69" stroke="#647d95" stroke-width="3"/>
+   <rect x="-25" y="-18" width="50" height="35" rx="3" fill="#e2edfc" stroke="#6c92be"/>
+   <path d="M0 0V-50m-5 8 5-8 5 8" stroke="#086e6b" stroke-width="3" fill="none"/>
+   <path d="M0 2V17m0-10h10v10" fill="none" stroke="#086e6b" stroke-width="1.5"/>
+  </g>
+  <path d="M0 0V51m-5-8 5 8 5-8" stroke="#b34d19" fill="none" stroke-width="3"/>
+  <circle r="3" fill="#223b56"/>
+  <text x="${i?-28:0}" y="-58" fill="#086e6b">支持力</text>
+  <text y="72" fill="#a23b0c">重力</text>
+ </g>`).join('')}</svg><figcaption>只看方向：托面倾斜，支持力跟着转，重力仍竖直向下。</figcaption></figure>`;
+}
+function answerGuide(q){
+ if(subject!=='physics')return '';
+ return `${q.id==='gravity-1'?supportSketch():''}<details class="law-review"><summary>回看原理 · ${esc(T[q.tid].name)} ${icons('ChevronDown',15)}</summary>${formulaGuide(T[q.tid],true)}</details>`;
+}
 
 let toastTimer=0;
 function toast(msg){let e=$('#toast');e.textContent=msg;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),2600)}
@@ -2752,7 +2779,7 @@ function options(rows,ch){return rows.map(([v,n])=>`<option value="${esc(v)}" ${
 function selectBox(id,aria,rows,v=''){return `<label class="selectbox"><select id="${id}" aria-label="${aria}">${options(rows,v)}</select>${icons('ChevronDown',15)}</label>`}
 const simplifyTerm=s=>String(s).normalize('NFKC').toLowerCase().replace(/[\s·]/g,'').replace(/−/g,'-');
 const match=(s,q)=>simplifyTerm(s).includes(simplifyTerm(q));
-function topicStr(t){return [t.name,areaNames[t.area],t.intro,t.formula,t.body,t.method,chapter(t).name,titles[t.b]].join(' ')}
+function topicStr(t){return [t.name,areaNames[t.area],t.intro,t.formula,t.body,t.method,chapter(t).name,titles[t.b],t.when,t.symbols,t.reason].join(' ')}
 function filterRows(all,mode='book'){return [['all',all],...(mode==='book'?titles:areaNames).map((s,i)=>[String(i),s])]}
 let mapQuery='',mapState='',expanded=new Set(),lastMap='';
 function catalog(m='book',v='all'){
@@ -2930,7 +2957,7 @@ function detailLab(id){
  if(!syncing){state.labLog[id]=Date.now();touch(today(),'l',id);save()}
  return `<div class="wrap page focuspage"><div class="crumb">${link('labs',icons('ArrowLeft',16)+' '+spec.labName)} ${icons('ChevronRight',14)} ${link('labs/'+l.area,areaNames[l.area])}<span></span>${act('note',icons('SquarePen',17)+' 记录问题','btn secondary small',ref)}</div>
  ${simPart(l,true)}
- <div class="panel labextra"><div><div class="micro">配套课程 · ${titles[t.b]}</div><h2>${t.name}</h2>${math(t)}</div><div class="group">${link('lesson/'+t.id,'阅读讲解 '+icons('BookOpen',17),'btn secondary')}${act('lessonquiz','练习 3 题 '+icons('ArrowRight',16),'btn primary',t.id)}</div></div>
+ <div class="panel labextra"><div><div class="micro">配套课程 · ${titles[t.b]}</div><h2>${t.name}</h2>${formulaGuide(t)}</div><div class="group">${link('lesson/'+t.id,'阅读讲解 '+icons('BookOpen',17),'btn secondary')}${act('lessonquiz','练习 3 题 '+icons('ArrowRight',16),'btn primary',t.id)}</div></div>
  <div id="linkednotes">${relatedNotes(ref)}</div>
  <div class="sectiontitle otherlab"><h2>相关课程</h2></div><div class="related-list">${topics.filter(a=>a.lab===id&&a!==t).map(a=>link('lesson/'+a.id,esc(a.name)+icons('ArrowUpRight',15),'badge quiet')).join('')||link('map/part/'+l.area,'更多'+areaNames[l.area]+'知识点 '+icons('ArrowRight',16),'textbtn')}</div></div>`
 }
@@ -2947,7 +2974,7 @@ function lesson(id){
  <div class="lessonlayout"><article><section class="panel lecture">
  <div class="group">${badge(spec.guided(t)?subject==='math'?'Lightbulb':'FlaskConical':'BookOpen',areaNames[t.area])} ${progressTag(t)}</div>
  <h1>${t.name}</h1><p class="questionprompt">${t.intro}</p>
- ${math(t)}<div class="chunk"><h2>${icons('Lightbulb',19)} ${spec.guided(t)?subject==='math'?'思路与条件':'原理与操作':'理解概念'}</h2><p>${hlText(t.body)}</p></div>
+ ${formulaGuide(t,true)}<div class="chunk"><h2>${icons('Lightbulb',19)} ${spec.guided(t)?subject==='math'?'思路与条件':'原理与操作':'理解概念'}</h2><p>${hlText(t.body)}</p>${subject==='physics'&&id==='gravity'?supportSketch():''}</div>
  <div class="chunk"><h2>${icons(spec.guided(t)?'ChartLine':'DraftingCompass',19)} ${spec.guided(t)?subject==='math'?'建模与论证':'数据处理':'分析方法'}</h2><p>${hlText(t.method)}</p></div>
  <div class="warningbox">${icons('CircleAlert',19)}<p><strong>易错提醒</strong> ${hlText(t.trap)}</p></div></section>
  ${lab?simPart(lab):''}
@@ -3093,14 +3120,14 @@ function quizLayout(){
  let script=isOpen?`<div class="selfgrade"><h4>${judged?'自评记录':'逐项核对你的解答'}</h4>${q.criteria.map((v,k)=>`<label><input type="checkbox" data-grade="${k}" ${r.grades.includes(k)?'checked':''} ${judged?'disabled':''}> ${esc(v)}</label>`).join('')}${judged?'':`<p>全部做到记为答对，其余记入错题本。</p>${act('judge','确认自评','btn primary')}`}</div>`:'';
  let ans=q.opts?('正确答案 '+q.key.map(i=>'ABCD'[i]).join('、')):isOpen?'参考解答':('参考答案 '+(cIsSpecial(q)?cAnswer(q):numberDisplay(q)));
  let callout=shown?`<section id="feedback" class="feedback ${!judged?'self':r.right?'positive':'negative'}" tabindex="-1" aria-live="polite"><div class="answerstatus">${icons(!judged?'ListChecks':r.right?'CircleCheck':'CircleAlert',21)} ${judged?(r.right?(isOpen?'自评通过':'回答正确'):(isOpen?'自评未通过，已记入错题本':'再想一想，已记入错题本')):'对照解答，自评步骤'}</div>
- <h3>${esc(ans)}</h3><div class="explain">${hlText(q.why).replace(/([②③④⑤])/g,'<br>$1')}</div>${script}</section>`:'';
+ <h3>${esc(ans)}</h3><div class="explain">${hlText(q.why).replace(/([②③④⑤])/g,'<br>$1')}</div>${answerGuide(q)}${script}</section>`:'';
  let actions=judged?`<div class="formrow submitrow">${link('lesson/'+t.id,icons('BookOpen',16)+' 回顾知识点','textbtn')}${act('nextquiz',(idx===s.ids.length-1?(s.ids.every(i=>s.entries[i]?.judged)?'查看结果':'下一道未答题'):'下一题')+icons('ArrowRight',17),'btn primary')}</div>`:
  !shown?`<div class="formrow submitrow">${act('hint',icons('Lightbulb',17)+(r.hint?'收起提示':'给我提示'),'textbtn')}${act('judge',(isOpen?'对照参考解答':'提交答案')+icons('ArrowRight',17),'btn primary')}</div>`:'';
  return `<div class="wrap page quizpage"><div class="crumb">${link(s.back,icons('ArrowLeft',16)+' 返回')} ${icons('ChevronRight',16)} ${esc(s.title)}<span></span>${star(ref,true)}${act('note',icons('SquarePen',16)+' 记疑问','btn small secondary',ref)}</div>
  <div class="quizlayout"><div><section class="panel taskcard"><div class="qlabels">${levelChip(q)}<span>${isOpen?'解答题 · 自评':q.kind==='数值'?'数值填空':q.kind+'题'}</span>${q.context?badge('',q.context,'warm'):''} <span>${link('lesson/'+t.id,t.name)}</span></div><h1>${hlText(q.stem)}</h1>
  ${graphCard(q.id)}${optionsBlock}
  <div id="qerror" role="alert"></div>
- ${r.hint&&!shown?`<div class="hintbox"><strong>想一想这条关系</strong>${math(t)}<p>${hlText(t.method)}</p></div>`:''}
+ ${r.hint&&!shown?`<div class="hintbox"><strong>想一想这条关系</strong>${formulaGuide(t)}<p>${hlText(t.method)}</p></div>`:''}
  ${callout}${actions}
  </section><div id="linkednotes">${relatedNotes(ref)}</div></div>
  <aside class="panel quizside"><div class="sectiontitle"><h2>答题卡</h2><span class="muted">${Object.values(s.entries).filter(v=>v.judged).length} / ${s.ids.length}</span></div><div class="answergrid">${s.ids.map((k,n)=>{let v=s.entries[k];return act('quizjump',n+1,`bubble ${v?.judged?v.right?'yes':'no':''} ${n===idx?'here':''}`,n,'aria-label="第 '+(n+1)+' 题"')}).join('')}</div>
@@ -3197,7 +3224,7 @@ function journalList(tab){
 }
 function explainHistory(id){
  let a=state.answers[id],q=Q[id],key=q.opts?q.key.map(k=>'ABCD'[k]+' · '+q.opts[k]).join('、'):q.kind==='数值'?numberDisplay(q):cIsSpecial(q)?cAnswer(q):'见分步解答';
- showDialog('上次作答与解析',`<p>${hlText(q.stem)}</p>${graphCard(id)}<div class="hintbox"><strong>你的作答 · ${a.last?'答对':'待订正'}</strong><p class="pre">${esc(a.response)}</p></div><h3>参考答案</h3><p>${esc(key)}</p><p>${hlText(q.why)}</p><div class="formrow">${act('note','记个疑问','textbtn','q.'+id)}${act('one','再做一次','btn primary small',id)}</div>`)
+ showDialog('上次作答与解析',`<p>${hlText(q.stem)}</p>${graphCard(id)}<div class="hintbox"><strong>你的作答 · ${a.last?'答对':'待订正'}</strong><p class="pre">${esc(a.response)}</p></div><h3>参考答案</h3><p>${esc(key)}</p><p>${hlText(q.why)}</p>${answerGuide(q)}<div class="formrow">${act('note','记个疑问','textbtn','q.'+id)}${act('one','再做一次','btn primary small',id)}</div>`)
 }
 function searchResults(val){
  let q=val.trim();
@@ -3214,7 +3241,10 @@ function searchDialog(){
  showDialog('搜索',`<label class="searchbox largebox">${icons('Search',21)}<input id="globalsearch" type="search" placeholder="搜索知识点、实验、题目或手记" aria-label="搜索" autofocus autocomplete="off"><kbd>Esc</kbd></label><div id="searchresults">${searchResults('')}</div>`,'finder')
 }
 function formulaList(term){
- return topics.filter(t=>match(t.name+t.formula+titles[t.b],term)).map(t=>link('lesson/'+t.id,`<div>${t.name} <small>${titles[t.b]}</small>${math(t)}</div>${icons('ChevronRight',16)}`,'formulaline')).join('')||blank('Sigma','没有找到公式','试试概念名称或公式中的字母。')
+ return topics.filter(t=>match([t.name,t.formula,titles[t.b],t.symbols,t.when,t.reason].join(' '),term)).map(t=>{
+  const row=link('lesson/'+t.id,`<div>${t.name} <small>${titles[t.b]}</small>${math(t)}</div>${icons('ChevronRight',16)}`,'formulaline');
+  return subject==='physics'?`<div class="law-hit">${row}<details class="law-review"><summary>适用条件、符号与依据 ${icons('ChevronDown',15)}</summary><div class="law-when">${hlText(t.when)}</div>${lawNotes(t)}</details></div>`:row;
+ }).join('')||blank('Sigma','没有找到公式','试试概念名称或公式中的字母。')
 }
 function formulas(){showDialog('公式速查',searchBox('formulaquery','搜索课程名或公式符号')+`<div id="formulalist">${formulaList('')}</div>`,'finder');$('#formulaquery').focus()}
 function settings(){

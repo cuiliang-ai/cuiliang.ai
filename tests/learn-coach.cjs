@@ -45,7 +45,10 @@ async function check(browser,width,height){
  await p.goForward();await p.reload();await checkPaper();
  await back.click();await checkLift();
  await click('Choose','paper');await checkPaper();
- await click('Reveal');await p.click('.ct-why a');
+ await click('Reveal');
+ await p.click('.ct-tip .law-guide summary');
+ assert.match(await p.innerText('.ct-tip'),/系统.*机械能守恒/s);
+ await p.click('.ct-why a');
  assert.match(p.url(),/#lesson\/energy$/);
  await p.goBack();await p.waitForSelector('.ct-why');
  await click('Edit');await checkPaper();
@@ -65,9 +68,40 @@ async function check(browser,width,height){
  assert.equal(await p.inputValue('#ctNote'),'试用草稿');
  await click('Exit');await checkLift();
  assert.equal(await saved(),before);
+ await p.goto(base+'physics/#map');
+ await p.click('[data-act="formulas"]');
+ await p.fill('#formulaquery','胡克定律');
+ const gravity=p.locator('.law-hit').filter({has:p.locator('a[href$="lesson/gravity"]')});
+ await gravity.locator('summary').click();
+ assert.match(await gravity.innerText(),/N\/kg.*N\/m.*伸长或压缩/s);
+ await gravity.locator('a').click();
+ const guide=p.locator('.lecture .law-guide');
+ assert.match(await guide.innerText(),/近地面.*19\.6 N.*3 cm.*0\.03 m.*6 N/s);
+ assert(await p.locator('.support-sketch svg').isVisible());
+ await p.click('.exphead a');
+ await p.click('.labextra .law-guide summary');
+ assert(await p.locator('.labextra dd').last().isVisible());
+ await p.goBack();await p.waitForSelector('.lecture .law-guide');
+ await p.click('[data-act=lessonquiz]');
+ assert.equal(await p.locator('.support-sketch').count(),0);
+ await p.click('[data-act=hint]');
+ await p.click('.hintbox .law-guide summary');
+ assert(await p.locator('.hintbox dd').first().isVisible());
+ await p.getByRole('button',{name:/总是竖直向上/}).click();
+ await p.click('[data-act=judge]');
+ const feedback=p.locator('#feedback.negative');
+ assert.match(await feedback.innerText(),/弹性形变.*支持力.*属于弹力.*光滑.*忽略摩擦.*垂直斜面/s);
+ await feedback.locator('summary').click();
+ assert(await feedback.locator('.support-sketch svg').isVisible());
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await p.click('.submitrow a');await p.waitForSelector('.lecture .law-guide');
+ await p.goBack();await p.waitForSelector('#feedback.negative');
+ await p.reload();await p.waitForSelector('#feedback .law-review');
+ await p.click('[data-act=nextquiz]');
+ assert.match(await p.innerText('.taskcard h1'),/圆环/);
  assert.deepEqual(errors,[]);
  await p.close();
- console.log(`${width}×${height} 作业往返、独立草稿、推理编辑、收尾与试用隔离通过`);
+ console.log(`${width}×${height} 作业往返、试用隔离、公式检索、演示、错答推理和返回续答通过`);
 }
 
 (async()=>{
