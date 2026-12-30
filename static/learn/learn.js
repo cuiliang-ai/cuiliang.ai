@@ -2064,8 +2064,8 @@ const coachScenes=(()=>{
   </g>`;
  }
  function tracks(curve){
-  const paths=['M59 142C93 315 213 315 446 315','M59 142C341 164 284 315 446 315'];
-  const pts=[[268,310],[280,204]];
+  const paths=['M59 142C93 315 213 315 446 315','M59 142C245 156 380 209 446 315'];
+  const pts=[[268,310],[280,197]];
   return `<path d="M-70 339Q110 300 241 355T555 303V510H-70Z" fill="#66a993"/>
    <path d="M-70 366Q130 330 223 369T555 319V510H-70Z" fill="#438578"/>
    ${curve?'':`<g stroke="${ink}" stroke-width="2" stroke-dasharray="5 7"><path d="M40 142H460M40 315H460"/></g>`}
@@ -2074,7 +2074,7 @@ const coachScenes=(()=>{
      const x=142+i*213,k=r*15,dy=Math.sqrt(k*k-72*72),y=291-k+dy;
      return `<path d="M${x-72} ${y}a${k} ${k} 0 0 0 144 0" fill="none" stroke="${ink}" stroke-width="7"/>
       <path d="M${x} 284V${291-k}" stroke="${ink}" stroke-width="2" stroke-dasharray="5 6"/>
-      <circle cx="${x}" cy="${291-k}" r="4" fill="${ink}"/><circle cx="${x}" cy="273" r="15" fill="${i?red:gold}" ${lines}/>
+      <circle cx="${x}" cy="${291-k}" r="4" fill="${ink}"/><rect x="${x-16}" y="267" width="32" height="19" rx="4" fill="${i?red:gold}" ${lines}/>
       ${txt(x,326,`${i?'乙':'甲'} · ${r} m`)}`
    }).join('')}${txt(130,164,'谷底局部',15)}`:
    paths.map((p,i)=>`<path id="ctPath${i}" d="${p}" fill="none" stroke="${ink}" stroke-width="11" stroke-linecap="round"/>
@@ -2097,7 +2097,7 @@ const coachScenes=(()=>{
    <rect x="10" y="0" width="295" height="239" rx="11" fill="#fffcef"/>
    ${Array.from({length:8},(_,i)=>`<path d="M35 ${43+i*23}h245" stroke="#a8ccc4" stroke-width="1.5"/><rect x="0" y="${18+i*27}" width="25" height="9" rx="4" fill="#5fa9a3" stroke-width="2"/>`).join('')}
    <path d="M52 183h170L52 99Z" fill="#c4e2cb"/><rect x="85" y="91" width="47" height="28" rx="3" transform="rotate(26 85 91)" fill="${red}"/>
-   <path d="M99 114V46m-9 10 9-10 9 10M99 114v46m-9-9 9 9 9-9" fill="none" stroke="#17665b"/>
+   <path d="M52 168h15v15M178 183a44 44 0 0 1 4.55-19.5" fill="none" stroke="#17665b"/>
    <g transform="translate(310 19) rotate(34)"><rect width="24" height="184" rx="4" fill="${gold}"/><path d="M0 19h24V4Q24 0 20 0H4Q0 0 0 5Z" fill="${red}"/><path d="M0 184l12 34 12-34Z" fill="#ffdaac"/><path d="M10 210l2 8 2-8Z" fill="${ink}"/><path d="M8 24V178" stroke="#fff2c0"/></g>
    </g>`;
  }
@@ -2122,7 +2122,7 @@ const coach=(()=>{
   lift:{name:'运动与力',place:'观光电梯',ref:'lift',caption:'上行减速 · 慢放',
    first:{
     title:'电梯上行，秤会怎么变？',
-    stem:'小宇站在电梯的测力台上。电梯向上行驶，1 秒内速度从 4 m/s 均匀减到 2 m/s。和静止时相比，测力台的示数会怎样？',
+    stem:'小宇站在电梯的测力台上，相对台面静止。电梯向上行驶，1 秒内速度从 4 m/s 均匀减到 2 m/s。这一秒内，和电梯静止时相比，测力台的示数会怎样？',
     choices:['变大','变小','不变'],answer:1,
     hints:['把开始和结束时的速度画成两支箭头。它们分别朝哪边，哪支更长？','要让向上的箭头变短，需要加上一支什么方向的箭头？','只画小宇受到的力。要让合力向下，向上的支持力和向下的重力谁更大？'],
     steps:[['看速度的变化','向上为正。速度从 +4 变成 +2 m/s，所以加速度为 −2 m/s²，指向下方。'],['只给人画受力图','台面向上推人，地球向下拉人。由 N − mg = ma，合力向下时，支持力 N 小于重力。'],['读懂测力台','人对台面的压力与台面对人的支持力大小相等。秤的读数变小，人的重力没有变。']],
@@ -2136,14 +2136,14 @@ const coach=(()=>{
     rule:'绳子代替了台面。先看速度如何变化，再判断需要多大的力。'}},
   energy:{name:'机械能',place:'双轨滑道',ref:'energy',caption:'两条轨道 · 等高出发',
    first:{
-    title:'先冲下去，到底就更快？',stem:'两个相同的小滑块从高出终点 5 m 的地方由静止滑下。甲先陡后缓，乙先缓后陡。轨道固定、光滑，不计空气阻力。到达终点时，谁的速率更大？',
+    title:'一开始更陡，到终点就更快吗？',stem:'两个相同的小滑块从高出终点 5 m 的地方由静止滑下。甲先陡后缓，乙先缓后陡。滑块始终贴着固定的光滑轨道运动，不计空气阻力。到达终点时，谁的速率更大？',
     choices:['甲更快','乙更快','一样快'],answer:2,
     hints:['问的是谁先到，还是谁到达时更快？','分别标出起点和终点。两次下降的高度一样吗？','支持力始终垂直运动方向，谁在做功？它做的功和哪个量有关？'],
     steps:[['看整个过程','轨道不动，支持力垂直于位移，不做功。只有重力做功。'],['比较两个终点','从静止出发，mgh = ½mv²，消去质量得 v = √(2gh)。两者下降高度相同，末速率相同。'],['别把时间混进来','途中各处速率未必相同。末速率相同，并不意味着同时到达。']],
     rule:'只有重力做功时，给定初速，下降高度决定末速率。',
     lab:['共同落差',1,10,5,'m','两条轨道一起改变起点高度，g 取 10 m/s²。',x=>`两者末速率都是 ${Math.sqrt(20*x).toFixed(2)} m/s`]},
    next:{
-    title:'长绳上的摆球更快吗？',stem:'两个小球分别系在一长一短的轻绳上，都从比各自最低点高 5 cm 的位置静止释放。绳长均大于 5 cm，始终绷紧，悬点固定，不计阻力。经过各自最低点时，谁的速率更大？',
+    title:'长绳上的摆球更快吗？',stem:'两个小球分别系在一长一短的不可伸长轻绳上，都从比各自最低点高 5 cm 的位置静止释放。绳长均大于 5 cm，始终绷紧，悬点固定，不计阻力。经过各自最低点时，谁的速率更大？',
     choices:['长绳的球','短绳的球','一样大'],answer:2,
     hints:['比较的是最低点速率，不是摆动周期。','绳的拉力和球的运动方向是什么关系？','两球从静止开始，各自下降了多高？'],
     steps:[['判断谁做功','绳子拉力垂直于运动方向，不做功。只有重力做功。'],['比较下降高度','mgh = ½mv²，h 都是 0.05 m，因此最低点速率相等。']],
@@ -2157,7 +2157,7 @@ const coach=(()=>{
     rule:'速率把两段推理连起来：能量看过程，受力看瞬间。',
     lab:['甲的半径',5,20,5,'m','保持落差与质量不变，乙的半径固定为 10 m。',x=>`甲 ${(10+100/x).toFixed(1)} N，乙 20 N · ${x===10?'相等':x<10?'甲更大':'乙更大'}`]},
    next:{
-    title:'绳子能撑到最低点吗？',stem:'长 2 m 的轻绳一端固定，另一端系着 1 kg 的球。绳与竖直向下方向成 60° 时静止释放。绳最多承受 18 N，忽略空气阻力，g 取 10 m/s²。球能在绳不断的情况下摆到最低点吗？',
+    title:'绳子能撑到最低点吗？',stem:'长 2 m 的不可伸长轻绳一端固定，另一端系着 1 kg 的小球。绳拉直并与竖直向下方向成 60° 时，从静止释放小球。绳最多承受 18 N，忽略空气阻力，g 取 10 m/s²。球能在绳不断的情况下摆到最低点吗？',
     choices:['能','不能','无法判断'],answer:1,
     hints:['先假设球能到达最低点，画出这一刻的受力图。','最低点拉力要抵消重力，还要提供向心力。缺什么量？','下降高度为 2 × (1 − cos60°) m。用它求最低点的速率。'],
     steps:[['先假设能到达','下降 1 m，拉力不做功。由机械能守恒得 v² = 20 m²/s²。'],['检验假设','最低点需要 T = mg + mv²/L = 20 N。它大于 18 N，所以绳子会在到达前断裂。']],
@@ -2171,7 +2171,7 @@ const coach=(()=>{
     rule:'这里保持不变的是电压。换成有内阻的电源，不能照搬这个结论。',
     lab:['新支路电阻',1,12,3,'Ω','只改新增电阻，电源仍保持 6 V。',x=>`原支路 1 A · 总电流 ${(1+6/x).toFixed(2)} A`]},
    next:{
-    title:'另一条灯带会更亮吗？',stem:'展柜的两条灯带并联在理想恒压电源上，灯带可视作定值电阻。关掉其中一条，剩下那条的亮度会怎样？',
+    title:'另一条灯带会更亮吗？',stem:'展柜的两条灯带并联在理想恒压电源上，灯带可视作定值电阻，亮度由各自的电功率决定。关掉其中一条，剩下那条的亮度会怎样？',
     choices:['变亮','不变','变暗'],answer:1,
     hints:['剩下的灯带两端接在哪里？','它两端电压和自身电阻有变化吗？','用 P = U²/R 比较它消耗的电功率。'],
     steps:[['看留下的支路','它的电压由理想恒压电源决定，断开另一支路不会改变这个电压。'],['比较功率','电阻不变，P = U²/R 不变，亮度也不变。减少的是电源的总电流。']],
@@ -2189,6 +2189,8 @@ const coach=(()=>{
  const blocks=['能自己讲清','读题或画图','选择原理','连接两步','计算与单位','还不确定'];
  const advice=['下一次让他自己开始，能说清依据就不再加题。','下次只问“研究的是谁，题里给了什么？”请他自己标出来。','下次先别报公式。让他指出哪句话满足了定律的前提。','下次从所求量往回问：“还缺什么量？在哪一步能找到？”','保留他的思路，只请他检查第一处符号、单位或计算。','先听他讲，等到第一次停顿，再问要不要一点提示。'];
  const pointers=['能讲清理由就收尾，不必再做一遍。','画个小图，标明研究对象和题目给的量。','指出题里哪句话让这条定律成立。','从要找的量倒推一步：还缺什么量？','保留你的思路，只查符号、单位和运算。','想一想刚才第一次犹豫的地方。说不准也没关系。'];
+ const labels={lift:'电梯题',energy:'滑道题',curve:'谷底题',ohm:'电路题'};
+ const reviewLabels={lift:'摄像机题',energy:'摆球题',curve:'绳子题',ohm:'灯带题'};
  let trial=null;
  const fresh=()=>({hint:0,pick:-1,note:'',opened:false,block:5,done:0});
  function create(kind){
@@ -2212,7 +2214,8 @@ const coach=(()=>{
    return {kind,id,at,ref,label,parent,first,review:r.review===null?null:attempt(r.review,sets[kind].next)};
   });
   require(seen.has(data.active));
-  return {items,active:data.active,at:data.at};
+  const backId=items.find(x=>x.id===data.backId&&x.kind!=='paper')?.id;
+  return {items,active:data.active,at:data.at,backId};
  }
  function merge(a,b){
   if(!a)return b;
@@ -2220,11 +2223,12 @@ const coach=(()=>{
   for(const r of b.items)if(!byId.has(r.id)||byId.get(r.id).at<r.at)byId.set(r.id,r);
   return {...(a.at>=b.at?a:b),items:[...byId.values()]};
  }
- function book(){
-  if(!state.coach){const r=create('lift');state.coach={items:[r],active:r.id,at:0}}
-  return state.coach;
+ function newBook(kind){
+  const r=create(kind);
+  return {items:[r],active:r.id,at:0};
  }
- const current=()=>trial||book().items.find(x=>x.id===book().active);
+ const book=()=>trial||(state.coach??=newBook('lift'));
+ const current=()=>book().items.find(x=>x.id===book().active);
  const work=r=>r.review||r.first;
  const question=r=>sets[r.kind][r.review?'next':'first'];
  const isDue=r=>r.first.done&&!r.review&&today()>=today(3,r.first.done);
@@ -2236,14 +2240,48 @@ const coach=(()=>{
   if(trial)return;
   book().at=current().at=Date.now();save();
  }
+ // 浏览器历史只记本机记录的索引和步骤，不放作答内容，也不改变分享地址。
+ function remember(push=false){
+  const r=current(),a=work(r);
+  const view={item:r.id,review:!!r.review,opened:a.opened,trial:!!trial,backId:book().backId};
+  if(push)window.history.pushState(view,'');
+  else window.history.replaceState(view,'');
+ }
+ function restore(view){
+  if(!view?.trial)trial=null;
+  if(!view?.item||view.trial!==!!trial)return;
+  const b=book(),r=b.items.find(x=>x.id===view.item);
+  if(!r)return;
+  const a=work(r);
+  // 已收尾的记录不可因后退而重置，也不把首题的状态套在陌生题上。
+  const changeStep=!a.done&&view.review===!!r.review&&a.opened!==view.opened;
+  if(!changeStep&&b.active===r.id&&b.backId===view.backId)return;
+  if(changeStep){a.opened=view.opened;r.at=Date.now()}
+  b.active=r.id;b.backId=view.backId;
+  if(!trial){b.at=Date.now();save()}
+ }
+ function returnTarget(){
+  const b=book();
+  return b.items.find(x=>x.kind!=='paper'&&x.id===b.backId)||b.items.findLast(x=>x.kind==='lift');
+ }
  function openItem(r){
-  book().active=r.id;book().at=Date.now();save();render();
+  const prev=current();
+  if(!r){toast('未找到这条陪练记录，请重新选择');return}
+  const b=book();
+  if(r.kind==='paper'&&prev.kind!=='paper')b.backId=prev.id;
+  b.active=r.id;b.at=Date.now();
+  if(!trial)save();
+  if(r!==prev)remember(true);
+  render();
  }
  function choose(kind,force=false){
-  if(trial){trial=create(kind);render();return}
-  let r=!force&&book().items.filter(x=>x.kind===kind).sort((a,b)=>b.at-a.at)[0];
+  let r=!force&&book().items.filter(x=>x.kind===kind).reverse().sort((a,b)=>b.at-a.at)[0];
   if(!r){r=create(kind);book().items.push(r)}
   openItem(r);
+ }
+ function returnToExample(){
+  const r=returnTarget();
+  if(r)openItem(r);else choose('lift');
  }
  const logo=`<svg width="41" height="41" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="16" fill="#f9aa38"/><circle cx="22" cy="22" r="12" fill="#ff733e"/><g fill="none" stroke="#124747" stroke-width="2.3"><ellipse cx="22" cy="22" rx="22" ry="7" transform="rotate(-36 22 22)"/><ellipse cx="22" cy="22" rx="21" ry="7" transform="rotate(67 22 22)"/></g><circle cx="22" cy="22" r="4.5" fill="#fffbef"/><circle cx="36" cy="8" r="3.6" fill="#124747"/></svg>`;
  function menu(){
@@ -2257,9 +2295,10 @@ const coach=(()=>{
    lift:`<div class="ct-player"><button type="button" id="ctPlay" aria-label="播放电梯慢动作">${icons('Play',17)}</button><input type="range" aria-label="电梯运动时间（秒）" id="ctTime" min="0" max="1" step="0.01" value="0"><output id="ctClock">0.0 / 1 s</output><button id="ctReplay" type="button" aria-label="重置电梯">${icons('RotateCcw',18)}</button></div>`,
    energy:button('Trace','对照两条轨迹 '+icons('Route',18),'ct-white'),
    ohm:button('Switch','闭合开关 '+icons('Bolt',18),'ct-white'),
-   curve:'<span class="ct-caption">两球等质量，出发高度相同</span>',
+   curve:'<span class="ct-caption">两滑块等质量，下降高度相同</span>',
    paper:'<span class="ct-caption">只订正这一道，不额外加题</span>'
   };
+  if(kind==='paper'&&current().kind!=='paper')return `<div class="ct-art">${coachScenes.picture('paper')}<span class="ct-tag"><i></i>陌生情境</span><div class="ct-console"><span class="ct-caption">先独立判断，再核对理由</span></div></div>`;
   return `<div class="ct-art">${coachScenes.picture(kind)}<span class="ct-tag"><i></i>${sets[kind].caption}</span><div class="ct-console">${control[kind]}</div></div>`;
  }
  function paperControls(r){
@@ -2299,6 +2338,7 @@ const coach=(()=>{
    <details><summary>回看题目与我的想法 ${icons('ChevronDown',15)}</summary><p>${q.stem}</p>${a.note?`<p>我的理由：${esc(a.note)}</p>`:''}</details>
    <ol>${q.steps.map(([label,line])=>`<li><strong>${label}</strong><p>${line}</p></li>`).join('')}</ol>
    ${r.kind==='paper'&&topic?`<div class="ct-tip"><b>本课参考 · ${esc(topic.name)}</b><p>${hlText(topic.formula)}</p>${hlText(topic.trap)}</div>`:''}
+   ${button('Edit',icons('ArrowLeft',16)+(r.kind==='paper'?'返回作业题':'返回题目'),'ct-route')}
    ${topic?link('lesson/'+topic.id,icons('BookOpen',16)+' 回到原理 · '+topic.name+icons('ArrowUpRight',15),'ct-route'):''}</div>
    <aside>${experiment(q)}
    <div class="ct-self"><h3>刚才哪一步最难？</h3><p>只记这一次的感觉，不打分。</p>
@@ -2315,17 +2355,19 @@ const coach=(()=>{
   const a=work(r);
   return `<div class="ct-end"><div class="ct-endart">${coachScenes.picture('paper')}</div><div class="ct-endtext">
    <div class="ct-kicker">${icons('CircleCheck',18)} ${trial?'家长试用 · 不留记录':storeError?'暂存于此窗口':'已记入陪练记录'}</div>
-   <h2>今天就到这里。</h2>
+   <h2>今天就到这里。</h2><p>${r.kind==='paper'?name(r):question(r).title}</p>
    ${r.review?`<p>上次：${observation(r,r.first)}<br>这次：${observation(r,r.review)}</p>`:`<p>${observation(r,a)}</p>`}
    <p>${pointers[a.block]}</p>
    ${!r.review?`<div class="ct-when">${icons('CalendarDays',20)}<span>${isDue(r)?'可以换一道题了':dateText(r)+' 起，换个情境再想想'}<small>替换一次原定复习，不用加题。</small></span></div>`:''}
-   <div class="ct-endlinks">${isDue(r)||trial&&!r.review?button('Review',(trial?'试做三天后的题':'打开陌生题')+icons('ArrowRight',16),'ct-main',r.id):''}${button('Details','回看思路','ct-outline',r.id)}${r.kind==='paper'?button('Fresh','换一道作业题','ct-outline'):''}</div></div></div>`;
+   <div class="ct-endlinks">${isDue(r)||trial&&!r.review?button('Review',(trial?'试做三天后的题':'打开陌生题')+icons('ArrowRight',16),'ct-main',r.id):''}${button('Details','回看思路','ct-outline',r.id)}${button('Fresh',r.kind==='paper'?'换一道作业题':'再做原题','ct-outline')}</div></div></div>`;
  }
  function page(){
   const r=current(),a=work(r),dueItem=book().items.find(s=>s!==r&&isDue(s)),testing=r.review&&!a.opened;
+  const target=r.kind==='paper'&&returnTarget();
+  const backLabel=target?.review?reviewLabels[target.kind]:labels[target?.kind||'lift'];
   return `<div class="ct-wrap ct-page"><div class="ct-title"><div><h1>今天，想通<span>一道题<svg viewBox="0 0 120 12" aria-hidden="true"><path d="M3 9Q44 0 116 5L44 9" fill="none" stroke="#ffaf46" stroke-width="4" stroke-linecap="round"/></svg></span></h1>
    <span class="ct-time">${icons('Clock3',16)}约 8 分钟</span></div>
-   ${button('Choose',icons('NotebookPen',18)+'用学校作业','ct-outline','paper')}</div>
+   ${r.kind==='paper'?button('Return',icons('ArrowLeft',18)+'返回'+backLabel,'ct-outline ct-return'):button('Choose',icons('NotebookPen',18)+'用学校作业','ct-outline','paper')}</div>
    ${trial?`<div class="ct-due">${icons('Eye',17)}家长试用 · 不写入陪练记录${button('Exit','退出试用 '+icons('X',15))}</div>`:dueItem&&!testing?`<div class="ct-due">${icons('CalendarDays',17)}有一道题可以换个情境再想想。${button('Review','打开陌生题 '+icons('ArrowRight',16),'',dueItem.id)}</div>`:''}
    <section class="ct-card" aria-label="一题陪练">${a.done?summary(r):a.opened?explain(r):`<div class="ct-split">${scene(testing?'paper':r.kind)}${ask(r)}</div>`}</section>
    <div class="ct-sub"><h2>${testing?'本次练习':'跟着学校进度'}</h2>${trial?button('Trial',icons('RotateCcw',16)+'重新试用'):button('History',icons('History',16)+'陪练记录'+icons('ChevronRight',15))}</div>
@@ -2354,7 +2396,7 @@ const coach=(()=>{
   showDialog('陪练记录',`<div class="ct-reader"><p>记录自己用了多少帮助，不计入题库正确率。</p>${list.map(r=>`<div class="ct-row"><b>${name(r)} · ${r.review?'换情境':r.first.done?'已收尾':'思考中'}</b><p>${work(r).done?observation(r,work(r)):daystr(r.at)}${r.first.done&&!r.review?' · '+dateText(r)+' 起复习':''}</p><div>${button('Resume','打开','ct-outline',r.id)}${isDue(r)?button('Review','打开陌生题','ct-main',r.id):''}</div></div>`).join('')||'<p>暂时还没有记录。选一题开始想，随时可以停。</p>'}</div>`,'ct-dialog');
  }
  function details(id){
-  const r=trial||book().items.find(x=>x.id===id);
+  const r=book().items.find(x=>x.id===id);
   showDialog(name(r),`<div class="ct-reader">${[r.first,r.review].filter(Boolean).map(a=>{
    const q=sets[r.kind][a===r.first?'first':'next'];
    return `<h3>${q.title}</h3><p>${q.stem}</p><div class="ct-tip">${observation(r,a)}${a.pick>=0?'<br>我的选择：'+q.choices[a.pick]:''}${a.note?'<br>我的想法：'+esc(a.note):''}</div>${reason(q)}`
@@ -2362,6 +2404,7 @@ const coach=(()=>{
  }
  function mount(){
   const r=current(),a=work(r),q=question(r);
+  remember();
   function fill(el){el.style.setProperty('--fill',100*(el.value-el.min)/(el.max-el.min)+'%')}
   if($('#ctNote'))$('#ctNote').oninput=e=>{a.note=e.target.value;persist()};
   if($('#ctTopic')){
@@ -2402,18 +2445,19 @@ const coach=(()=>{
   };
  }
  function startReview(id){
-  if(trial){trial.review=fresh();render();return}
   const r=book().items.find(x=>x.id===id);
-  if(!r||!isDue(r)){toast('这道题暂时不需要复习');return}
+  if(!r||(!trial&&!isDue(r))||r.review||!r.first.done){toast('这道题暂时不需要复习');return}
   r.review=fresh();r.at=Date.now();openItem(r);
  }
- function reveal(){
-  work(current()).opened=true;persist();render();
+ function showReasoning(opened){
+  work(current()).opened=opened;persist();remember(true);render();
  }
  const actions={
-  ctTrial:()=>{trial=create(current().kind);render()},
+  ctTrial:()=>{trial=newBook(current().kind);remember(true);render()},
   ctExit:()=>{trial=null;render()},
-  ctChoose:k=>choose(k),ctFresh:()=>choose('paper',true),ctParent:parents,ctHistory:history,ctReview:startReview,
+  ctChoose:k=>choose(k),ctFresh:()=>choose(current().kind,true),ctParent:parents,ctHistory:history,ctReview:startReview,
+  ctReturn:returnToExample,
+  ctEdit:()=>showReasoning(false),
   ctDetails:details,ctResume:id=>openItem(book().items.find(x=>x.id===id)),
   ctParentSave:()=>{current().parent=$('#ctParentNote').value;persist();closeDialog();toast(storeError?'观察暂存于此窗口':'已保存这次观察')},
   ctLater:()=>go('home'),
@@ -2431,9 +2475,9 @@ const coach=(()=>{
    const r=current();
    if(question(r).choices&&work(r).pick<0){
     showDialog('先试着说一句？',`<p>只要说出你能确定的第一步就好。不想猜也可以直接看推理。</p><div class="formrow">${act('close','再想一下','ct-button ct-outline')}${button('Skip','先看推理','ct-main')}</div>`);
-   }else reveal();
+   }else showReasoning(true);
   },
-  ctSkip:reveal,
+  ctSkip:()=>showReasoning(true),
   ctBlock:(v,b)=>{
    work(current()).block=+v;persist();
    $$('.ct-block').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
@@ -2451,7 +2495,7 @@ const coach=(()=>{
    b.innerHTML=(i?'突出甲轨道':'突出乙轨道')+icons('Route',18);b.setAttribute('aria-label',i?'当前突出乙，切换至甲':'当前突出甲，切换至乙');
   }
  };
- return {menu,page,actions,mount,read,merge};
+ return {menu,page,actions,mount,read,merge,restore};
 })();
 
 // 课程和练习在浏览器内运行，学习档案只写入本机。
@@ -3224,10 +3268,11 @@ function mergeRecords(silent=false){
 }
 // 路由与事件。笔记、输入值和导入数据在插入页面前均经过转义。
 function errPage(){return `<div class="wrap page">${blank('Compass','这里暂时没有课程','可以回到知识地图重新选择。',link('map','回到课程','btn primary'))}</div>`}
-function render(keep=false){
+function render(keep=false,fromHistory=false){
  stopped();stopped=()=>{};labAction=()=>{};closeDialog();
  let cur=route(),[p,k,i]=cur.split('/'),el=$('#main'),y=window.scrollY;
  if(requestedCourse()!==subject){activate(requestedCourse());resetSubjectView()}
+ if(fromHistory&&subject==='physics'&&cur==='think')coach.restore(window.history.state);
  document.documentElement.dataset.subject=subject;document.documentElement.dataset.page=p;
  if(cur==='campus'){renderCampus();return}
  const redirect=requestedItem;requestedItem=null;
@@ -3373,7 +3418,7 @@ document.addEventListener('keydown',e=>{
   if(!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[a-dA-D1-4]$/.test(e.key))$$('.opt')['1234abcd'.indexOf(e.key.toLowerCase())%4]?.click()
  }
 });
-window.addEventListener('popstate',()=>render());
+window.addEventListener('popstate',()=>render(false,true));
 window.addEventListener('pageshow',e=>{if(e.persisted)render(true)});
 window.addEventListener('storage',e=>{const other=courseIds.find(id=>subjects[id].key===e.key);
  if(other&&other!==subject){courseCache.delete(other);if(route()==='campus'&&!$('#modal').open)render(true);return}
