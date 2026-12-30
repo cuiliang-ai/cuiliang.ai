@@ -1011,12 +1011,14 @@ function cElectrons(u,y=44,left=140,right=457,forward=true){
 }
 C('classify','从粒子看物质分类',0,'classify','每组彩球代表一个分子。单质与化合物看元素种类，纯净物与混合物看粒子种类。','选第3种情形。即使都含氧元素，为什么还可能是混合物？','不同结构的 O₂ 与 O₃ 是两种单质。两者相混只含一种元素，也属于混合物。',[cp('样品编号',1,4,1,3)],([k],u)=>{
  const patterns=[['O₂'],['H₂O'],['O₂','O₃'],['O₂','H₂O']][k-1];
+ const legend=patterns.includes('H₂O')?'红球表示氧原子，白球表示氢原子':
+  patterns.includes('O₃')?'红球表示氧原子：两个一组是 O₂，三个一组是 O₃':'红球表示氧原子：两个一组是 O₂';
  let v=seq(12,i=>{
   let x=140+i%4*109+8*sn(i+u*tau),y=76+Math.floor(i/4)*67+6*cs(1.8*i+u*tau),z=patterns[i%patterns.length];
   let o=dot(0,0,11,'#fa927c',navy,1.6),a=z==='O₂'?dot(19,0,11,'#fa927c',navy,1.6):seq(2,j=>dot(j===0?-14:14,11,z==='O₃'?10:7,z==='O₃'?'#fa927c':'white',navy,1.4));
   return `<g transform="translate(${x} ${y})rotate(${36*sn(i*2+u*tau)})">${a+o}</g>`
  });
- return CF(cHead(patterns.join(' 与 '))+rect(65,43,480,202,'#e6effa80','#94b1d1',14,1.4)+v+cFoot('红球表示氧，白球表示氢'),[['分子种类',patterns.length],['元素种类',[1,2,1,2][k-1]],['判别',['单质','化合物','混合物','混合物'][k-1]]])
+ return CF(cHead(patterns.join(' 与 '))+rect(65,43,480,202,'#e6effa80','#94b1d1',14,1.4)+v+cFoot(legend),[['分子种类',patterns.length],['元素种类',[1,2,1,2][k-1]],['判别',['单质','化合物','混合物','混合物'][k-1]]])
 });
 C('colloid','光路与胶体粒径',0,'colloid','调整分散质的尺度，比较侧面光路。这是粒径分类的示意，亮度并非精确的散射强度。','把粒径从0.5 nm 变到30 nm。侧面观察的光路有何变化？','在可比较的合适条件下，胶体能散射可见光，使侧面光路更明显。大颗粒也会散射，不能仅凭散射测定粒径。',[cp('粒径档位',1,5,1,3)],([n],u)=>{
  let d=[.5,3,30,80,600][n-1],x=47+505*u,r=[1,2,4,5,9][n-1];
