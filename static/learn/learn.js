@@ -2503,6 +2503,8 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const lev=['','基础','提高','挑战'];
 const chapter=t=>chapters[t.ch-1],chapterName=t=>'第 '+spec.chapterLabel(t)+' 章';
 const lessonQs=t=>questions.filter(q=>q.tid===t.id);
+// 给新辨析题独立的 ID，原基础题仍可从题库、历史和已暂存的练习打开。
+const practiceIds=t=>[t.firstCheck||t.id+'-1',t.id+'-2',t.id+'-3'];
 const icons=(k,n=19,c='')=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="icon ${c}">${ico[k]||ico.Circle}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=x=>String(x).padStart(2,'0');
@@ -2524,8 +2526,9 @@ function math(t){return `<div class="formula">${t.formula.split('　　').map(f=
 function lawNotes(t){
  return `<dl class="law-notes"><dt>符号与单位</dt><dd>${hlText(t.symbols)}</dd><dt>为什么这样写</dt><dd>${hlText(t.reason)}</dd></dl>`;
 }
+const hasGuide=t=>t.when&&t.symbols&&t.reason;
 function formulaGuide(t,full=false){
- if(subject!=='physics')return math(t);
+ if(!hasGuide(t))return math(t);
  const notes=full?lawNotes(t):`<details><summary>看符号、单位和依据 ${icons('ChevronDown',15)}</summary>${lawNotes(t)}</details>`;
  return `<div class="law-guide"><div class="law-when"><b>先看条件</b>${hlText(t.when)}</div>${math(t)}${notes}</div>`;
 }
@@ -2544,9 +2547,82 @@ function supportSketch(){
   <text y="72" fill="#a23b0c">重力</text>
  </g>`).join('')}</svg><figcaption>只看方向：托面倾斜，支持力跟着转，重力仍竖直向下。</figcaption></figure>`;
 }
+function moleBridge(t,q){
+ if(subject!=='chem'||topics.indexOf(t)>=topics.indexOf(T.mole))return '';
+ const text=q?q.stem:lessonQs(t).map(item=>item.stem).join(' ');
+ if(!/mol|摩尔/.test(text))return '';
+ const concentration=text.includes('mol/L');
+ return `<aside class="mole-bridge"><strong>先认单位 · mol</strong> 摩尔是物质的量的单位。就像一打是 12 个，1 mol 约有 6.02 × 10²³ 个。先说清数的是分子、原子、离子、电子还是化学式单位。${concentration?'浓度 c（mol/L）指每升溶液中有多少摩尔指定物质。用它的物质的量 n（mol）除以溶液体积 V（L），即 c = n/V。V 不是加水量。':'反应式配平后，系数比就是各物质反应或生成的摩尔数之比。'}
+ ${link('lesson/mole','看摩尔图解 '+icons('ArrowRight',15),'textbtn')}</aside>`;
+}
+function countOxygen(atoms){
+ const rows=[2,3].map((n,i)=>{
+  const dots=n===2?[[-10,0],[10,0]]:[[-17,6],[0,-6],[17,6]];
+  const clusters=[69,135,201].map(x=>`<g transform="translate(${x} 0)">
+   ${atoms?'':`<rect x="-30" y="-22" width="60" height="44" rx="20" fill="#e3f4ed" stroke="#42917c" stroke-dasharray="4 2"/>`}
+   ${dots.map(([a,b])=>`<circle cx="${a}" cy="${b}" r="9" fill="#ec7161" stroke="#a6322a" stroke-width="${atoms?2:1}"/>`).join('')}</g>`).join('');
+  return `<g transform="translate(0 ${34+i*60})"><text x="19" y="6">${i?'O₃':'O₂'}</text>${clusters}<text x="271" y="6">${atoms?n*3+' 个':'3 组'}</text></g>`;
+ }).join('');
+ return [rows,128,atoms?'数红球：上排 6 个氧原子，下排 9 个。分子没有变，只换了计数对象。':'每个虚线圈是一个分子。两排各画 3 个分子作示意，每个红球是一个氧原子。'];
+}
+function squareGrowth(h){
+ const d=h*30;
+ return [`<g transform="translate(14 13)">
+  <rect width="90" height="90" fill="#e3ecf9" stroke="#8ba8ce"/>
+  <text x="45" y="51">3 × 3</text>
+  <path d="M90 0h${d}v90H90Z" fill="#148878"/>
+  <path d="M0 90h90v${d}H0Z" fill="#4475c4"/>
+  <rect x="90" y="90" width="${d}" height="${d}" fill="#ee8c29"/>
+  ${['#148878','#4475c4','#ee8c29'].map((color,i)=>`<rect x="140" y="${10+i*39}" width="11" height="11" rx="2" fill="${color}"/>`).join('')}
+  <g style="text-anchor:start"><text x="159" y="22">右条 3h = ${num(3*h)}</text><text x="159" y="61">下条 3h = ${num(3*h)}</text><text x="159" y="100">小角 h² = ${num(h*h)}</text></g>
+ </g>`,146,`边长增加 h = ${h} cm，面积增加 ${num(6*h+h*h)} cm²。平均变化率为 (3h + 3h + h²)/h = 6 + h = ${num(6+h)} cm²/cm。`];
+}
+function radialForces(rope){
+ const object=rope?`<path d="M29 89H180" stroke="#96a4b7" stroke-width="2"/><circle cx="180" cy="89" r="17" fill="#f9c279" stroke="#ac5b17" stroke-width="2"/>`:
+ `<path d="M145 98V82Q145 76 153 75L161 61H199L207 75Q215 76 215 82V98Z" fill="#b7d9ff" stroke="#254976" stroke-width="2"/>
+  <path d="M157 76L164 65H196L203 76Z" fill="#fff"/>
+  <path d="M154 98v8m52-8v8" stroke="#344866" stroke-width="11"/>`;
+ return [`<path d="M47 107H280" stroke="#8aa2bd" stroke-width="2"/>
+  <text x="29" y="73">圆心</text><circle cx="29" cy="89" r="4" fill="#233c5d"/>${object}
+  <g stroke-width="3" fill="none" stroke-linejoin="round">
+   <path d="M180 89V23m-6 9 6-9 6 9" stroke="#2962bf"/>
+   <path d="M180 89v66m-6-9 6 9 6-9" stroke="#b34d19"/>
+   <path d="M180 89H78m10-6-10 6 10 6" stroke="#087861"/>
+  </g><circle cx="180" cy="89" r="3.5" fill="#233c5d"/>
+  <text x="233" y="34" fill="#24578f">支持力</text><text x="225" y="151" fill="#a23b0c">重力</text>
+  <text x="110" y="71" fill="#086754">${rope?'绳的拉力':'静摩擦力'}</text>`,173,
+  rope?'光滑水平桌面上，小球绕固定点匀速转动。桌面没有摩擦，水平细绳的拉力提供向心力。':'汽车在水平弯道上匀速行驶，不打滑，忽略阻力。竖直两力平衡，路面的静摩擦力提供向心力。'];
+}
+function conceptBoard(t){
+ let title,labels,draw,note,question,answer;
+ if(subject==='chem'&&t.id==='mole'){
+  title='同一张图，换个数法';labels=['数分子','数氧原子'];draw=countOxygen;
+  note='先数虚线圈，再猜一猜：去掉圈，哪排的红球更多？';
+  question='若两边的氧原子一样多，哪边分子多？';
+  answer='例如各有 6 个氧原子，可以组成 3 个 O₂ 分子或 2 个 O₃ 分子。每个分子用得越少，分子就越多。';
+ }else if(subject==='math'&&t.id==='chain'){
+  title='面积多出来的三块';labels=['h = 1','h = 0.5','h = 0.1'];draw=i=>squareGrowth([1,.5,.1][i]);
+  note='原边长 3 cm，图中面积单位是 cm²。把边长的增量 h 调小，猜猜哪一块的面积除以 h 后会趋近于零。';
+  question='为什么不能一开始就丢掉小角？';
+  answer='当 h 不为 0 时，小角的面积 h² 也算在增量里。除以 h 后它贡献 h，取极限才变成 0。另两条各贡献 3。图画的是增大的一侧，下面的代数推导对负的小增量也成立。';
+ }else if(subject==='physics'&&t.id==='centripetal'){
+  title='谁提供向心力？';labels=['平路上的车','桌上的绳球'];draw=radialForces;
+  note='沿运动方向看横截面。把物体看作一个点，箭头只表示力的方向。换成光滑桌面上的绳球，哪根箭头要改名？';
+  question='绳子突然断了，小球往哪里走？';
+  answer='若桌面足够大且忽略空气阻力，重力与支持力仍平衡，水平拉力消失。小球沿断绳瞬间的切线做匀速直线运动，不沿半径向外飞。';
+ }else return '';
+ return `<figure class="concept-board"><figcaption>${title}</figcaption><p>${note}</p>
+ <div class="concept-switch" role="group" aria-label="${title}">${labels.map((label,i)=>act('concept',label,'',i,`aria-pressed="${!i}"`)).join('')}</div>
+ <div aria-live="polite">${labels.map((label,i)=>{
+  const [svg,height,caption]=draw(i);
+  return `<div class="concept-frame" ${i?'hidden':''}><svg viewBox="0 0 306 ${height}" role="img" aria-label="${label}：${caption}">${svg}</svg><p>${caption}</p></div>`;
+ }).join('')}</div>
+ <details><summary>${question}${icons('ChevronDown',16)}</summary><p>${answer}</p></details></figure>`;
+}
 function answerGuide(q){
- if(subject!=='physics')return '';
- return `${q.id==='gravity-1'?supportSketch():''}<details class="law-review"><summary>回看原理 · ${esc(T[q.tid].name)} ${icons('ChevronDown',15)}</summary>${formulaGuide(T[q.tid],true)}</details>`;
+ if(!hasGuide(T[q.tid]))return '';
+ const retell=q.retell?`<div class="retell"><strong>换个条件，自己讲一遍</strong><p>${hlText(q.retell)}</p><details><summary>讲完再核对 ${icons('ChevronDown',15)}</summary>${hlText(q.check)}</details></div>`:'';
+ return `${q.id==='gravity-1'?supportSketch():''}${retell}<details class="law-review"><summary>回看原理 · ${esc(T[q.tid].name)} ${icons('ChevronDown',15)}</summary>${formulaGuide(T[q.tid],true)}</details>`;
 }
 
 let toastTimer=0;
@@ -2595,6 +2671,7 @@ function validate(data){
  for(let [id,s] of Object.entries(data.answers)){
   required(known(Q,id)&&record(s)&&['n','ok','run','at'].every(k=>validTime(s[k]))&&s.ok<=s.n&&s.run<=s.ok&&validDate(s.due));
   out.answers[id]={n:s.n,ok:s.ok,run:s.run,at:s.at,last:!!s.last,due:s.due,response:String(s.response??'').slice(0,6000)}
+  if(typeof s.priorPass==='boolean')out.answers[id].priorPass=s.priorPass;
  }
  for(let [d,s] of Object.entries(data.days)){
   required(validDate(d)&&record(s)&&[s.q,s.t,s.l].every(Array.isArray));
@@ -2649,7 +2726,12 @@ function touch(d,k,id){
 }
 const todayWork=()=>state.days[today()]||{q:[],t:[],l:[]};
 const done=t=>!!state.study[t.id]?.done;
-const passed=t=>[1,2,3].filter(i=>state.answers[t.id+'-'+i]?.last).length;
+function legacyPass(t){
+ if(!t.firstCheck||state.answers[t.firstCheck])return false;
+ const old=state.answers[t.id+'-1'];
+ return old?.priorPass??old?.last??false
+}
+const passed=t=>practiceIds(t).filter(id=>state.answers[id]?.last).length+Number(legacyPass(t));
 const master=t=>passed(t)===3;
 const isWrong=q=>state.answers[q.id]?.last===false;
 const due=q=>state.answers[q.id]?.due<=today();
@@ -2663,6 +2745,8 @@ function stats(){
 function saveRecord(q,result,response){
  let a=state.answers[q.id]||{n:0,ok:0,run:0},run=result?a.run+1:0;
  state.answers[q.id]={n:a.n+1,ok:a.ok+Number(result),run,last:result,at:Date.now(),due:today([0,1,3,7,14,30][Math.min(run,5)]),response};
+ // 重做已改为选练的题，既不抹去旧版基础档成绩，也不能绕过新辨析题。
+ if(T[q.tid].firstCheck&&q.id===q.tid+'-1')state.answers[q.id].priorPass=a.priorPass??!!a.last;
  touch(today(),'q',q.id);save()
 }
 function star(ref,words=false){
@@ -2838,8 +2922,9 @@ function chapterDialog(id){
 }
 function chapterSelection(id,level){
  return topics.filter(t=>t.ch===id).map((t,i)=>{
-  if(level)return t.id+'-'+level;
-  const ids=[1,2,3].map((k,j)=>t.id+'-'+((i+j)%3+1));
+  const core=practiceIds(t);
+  if(level)return core[level-1];
+  const ids=core.map((k,j)=>core[(i+j)%3]);
   function rank(k){const a=state.answers[k];return !a?1:!a.last?0:2}
   return ids.sort((a,b)=>rank(a)-rank(b)||(state.answers[a]?.at||0)-(state.answers[b]?.at||0))[0]
  })
@@ -2966,6 +3051,12 @@ function neighbor(t){
  return `<section class="panel neighbor"><div class="micro">${titles[t.b]} · ${chapterName(t)}</div><h3>${c.name}</h3>${bar(sib.filter(done).length,sib.length)}
  ${sib.map((a,i)=>link('lesson/'+a.id,`<span>${done(a)?icons('CircleCheck',16):pad(i+1)}</span>${a.name}`,a===t?'active':'')).join('')}${chapterButton(t.ch,true)}</section>`
 }
+function lessonPreview(t){
+ if(!t.firstCheck)return lessonQs(t).map(q=>qPreview(q,false)).join('');
+ const old=t.id+'-1',legacy=legacyPass(t);
+ return `${legacy?'<p class="legacy-credit">基础档沿用原题成绩，提交新辨析题后更新。</p>':''}${practiceIds(t).map(id=>qPreview(Q[id],false)).join('')}
+ <details class="old-practice"><summary>选练 · 原基础题（不更新过关进度）${icons('ChevronDown',15)}</summary>${qPreview(Q[old],false)}</details>`;
+}
 function lesson(id){
  if(!known(T,id))return errPage();
  let t=T[id],ref='t.'+id,lab=labs[t.lab],i=topics.indexOf(t),next=topics[i+1],prev=topics[i-1],cr=chapter(t),isDone=done(t);
@@ -2974,12 +3065,13 @@ function lesson(id){
  <div class="lessonlayout"><article><section class="panel lecture">
  <div class="group">${badge(spec.guided(t)?subject==='math'?'Lightbulb':'FlaskConical':'BookOpen',areaNames[t.area])} ${progressTag(t)}</div>
  <h1>${t.name}</h1><p class="questionprompt">${t.intro}</p>
+ ${moleBridge(t)}${conceptBoard(t)}
  ${formulaGuide(t,true)}<div class="chunk"><h2>${icons('Lightbulb',19)} ${spec.guided(t)?subject==='math'?'思路与条件':'原理与操作':'理解概念'}</h2><p>${hlText(t.body)}</p>${subject==='physics'&&id==='gravity'?supportSketch():''}</div>
  <div class="chunk"><h2>${icons(spec.guided(t)?'ChartLine':'DraftingCompass',19)} ${spec.guided(t)?subject==='math'?'建模与论证':'数据处理':'分析方法'}</h2><p>${hlText(t.method)}</p></div>
  <div class="warningbox">${icons('CircleAlert',19)}<p><strong>易错提醒</strong> ${hlText(t.trap)}</p></div></section>
  ${lab?simPart(lab):''}
  <section class="panel lecture example"><h2>${icons('PenLine',21)} 例题拆解</h2><p>${hlText(t.example)}</p><details><summary>展开解题过程 ${icons('ChevronDown',16)}</summary><div class="answertext">${hlText(t.steps)}</div></details></section>
- <section id="testlist" class="panel lecture"><div class="sectiontitle"><h2>当堂练习</h2><span class="subtle">已通过 ${passed(t)} / 3 档</span></div><div class="qpreview">${lessonQs(t).map(q=>qPreview(q,false)).join('')}</div>
+ <section id="testlist" class="panel lecture"><div class="sectiontitle"><h2>当堂练习</h2><span class="subtle">已通过 ${passed(t)} / 3 档</span></div><div class="qpreview">${lessonPreview(t)}</div>
  <div class="formrow">${act('lessonquiz',icons('Play',16)+' 开始三题练习','btn primary',id)}${doneButton(t)}</div></section>
  ${acrossLesson(t)}<div class="formrow neighbors">${prev?link('lesson/'+prev.id,icons('ArrowLeft',16)+' 上一课','textbtn'):'<span></span>'}${next?link('lesson/'+next.id,'下一课 · '+next.name+icons('ArrowRight',16),'textbtn'):link('journal/progress','回顾学习成果 '+icons('ArrowRight',16),'textbtn')}</div></article>
  <aside class="sidecolumn"><div class="sticky">${neighbor(t)}<section class="panel toolsbox">${doneButton(t)}${act('noteside',icons('PenLine',17)+' 写笔记','textbtn',ref)}<div id="linkednotes">${relatedNotes(ref)}</div></section>${subject==='chem'?cToolStrip(true):''}</div></aside></div></div>`
@@ -3081,7 +3173,7 @@ function daily(){
   let ids=old.ids.filter(i=>!visited.includes(i));startQuiz(ids,'每日一练');return
  }
  let learned=topics.filter(t=>state.study[t.id]||passed(t)).sort((a,b)=>(state.study[b.id]?.at??0)-(state.study[a.id]?.at??0));
- let pre=reviewSet().slice(0,Math.max(1,Math.ceil(n/2))),fresh=learned.flatMap(t=>[1,2,3].map(i=>Q[t.id+'-'+i])).filter(q=>!state.answers[q.id]),around=questions.filter(q=>!state.answers[q.id]&&q.level===1&&T[q.tid].b<spec.core);
+ let pre=reviewSet().slice(0,Math.max(1,Math.ceil(n/2))),fresh=learned.flatMap(t=>practiceIds(t).map(id=>Q[id])).filter(q=>!state.answers[q.id]),around=questions.filter(q=>!state.answers[q.id]&&q.level===1&&T[q.tid].b<spec.core);
  let all=[...pre,...fresh,...around,...shuffle(questions.filter(q=>!state.answers[q.id])),...shuffle(questions)];
  let ids=combine([],all.filter(q=>!visited.includes(q.id)).map(q=>q.id)).slice(0,doneToday?n:n-visited.length);
  if(!ids.length)ids=shuffle(questions).slice(0,n).map(q=>q.id);
@@ -3125,9 +3217,9 @@ function quizLayout(){
  !shown?`<div class="formrow submitrow">${act('hint',icons('Lightbulb',17)+(r.hint?'收起提示':'给我提示'),'textbtn')}${act('judge',(isOpen?'对照参考解答':'提交答案')+icons('ArrowRight',17),'btn primary')}</div>`:'';
  return `<div class="wrap page quizpage"><div class="crumb">${link(s.back,icons('ArrowLeft',16)+' 返回')} ${icons('ChevronRight',16)} ${esc(s.title)}<span></span>${star(ref,true)}${act('note',icons('SquarePen',16)+' 记疑问','btn small secondary',ref)}</div>
  <div class="quizlayout"><div><section class="panel taskcard"><div class="qlabels">${levelChip(q)}<span>${isOpen?'解答题 · 自评':q.kind==='数值'?'数值填空':q.kind+'题'}</span>${q.context?badge('',q.context,'warm'):''} <span>${link('lesson/'+t.id,t.name)}</span></div><h1>${hlText(q.stem)}</h1>
- ${graphCard(q.id)}${optionsBlock}
+ ${moleBridge(t,q)}${graphCard(q.id)}${optionsBlock}
  <div id="qerror" role="alert"></div>
- ${r.hint&&!shown?`<div class="hintbox"><strong>想一想这条关系</strong>${formulaGuide(t)}<p>${hlText(t.method)}</p></div>`:''}
+ ${r.hint&&!shown?`<div class="hintbox">${q.hint?`<strong>先想一步</strong><p>${hlText(q.hint)}</p>`:`<strong>想一想这条关系</strong>${formulaGuide(t)}<p>${hlText(t.method)}</p>`}</div>`:''}
  ${callout}${actions}
  </section><div id="linkednotes">${relatedNotes(ref)}</div></div>
  <aside class="panel quizside"><div class="sectiontitle"><h2>答题卡</h2><span class="muted">${Object.values(s.entries).filter(v=>v.judged).length} / ${s.ids.length}</span></div><div class="answergrid">${s.ids.map((k,n)=>{let v=s.entries[k];return act('quizjump',n+1,`bubble ${v?.judged?v.right?'yes':'no':''} ${n===idx?'here':''}`,n,'aria-label="第 '+(n+1)+' 题"')}).join('')}</div>
@@ -3243,7 +3335,7 @@ function searchDialog(){
 function formulaList(term){
  return topics.filter(t=>match([t.name,t.formula,titles[t.b],t.symbols,t.when,t.reason].join(' '),term)).map(t=>{
   const row=link('lesson/'+t.id,`<div>${t.name} <small>${titles[t.b]}</small>${math(t)}</div>${icons('ChevronRight',16)}`,'formulaline');
-  return subject==='physics'?`<div class="law-hit">${row}<details class="law-review"><summary>适用条件、符号与依据 ${icons('ChevronDown',15)}</summary><div class="law-when">${hlText(t.when)}</div>${lawNotes(t)}</details></div>`:row;
+  return hasGuide(t)?`<div class="law-hit">${row}<details class="law-review"><summary>适用条件、符号与依据 ${icons('ChevronDown',15)}</summary><div class="law-when">${hlText(t.when)}</div>${lawNotes(t)}</details></div>`:row;
  }).join('')||blank('Sigma','没有找到公式','试试概念名称或公式中的字母。')
 }
 function formulas(){showDialog('公式速查',searchBox('formulaquery','搜索课程名或公式符号')+`<div id="formulalist">${formulaList('')}</div>`,'finder');$('#formulaquery').focus()}
@@ -3369,7 +3461,12 @@ const actions={
  setquiz:()=>startQuiz(shuffle(filtered()).slice(0,10).map(q=>q.id),'专题练习'),
  casequiz:v=>startQuiz(questions.filter(q=>q.context===v).map(q=>q.id),v),
  one:id=>startQuiz([id],T[Q[id].tid].name+' · '+lev[Q[id].level]+'题'),
- lessonquiz:id=>startQuiz([1,2,3].map(i=>id+'-'+i),T[id].name+' · 当堂练习'),
+ concept:(v,b)=>{
+  const board=b.closest('.concept-board');
+  board.querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',String(btn===b)));
+  board.querySelectorAll('.concept-frame').forEach((frame,i)=>frame.hidden=i!==Number(v));
+ },
+ lessonquiz:id=>startQuiz(practiceIds(T[id]),T[id].name+' · 当堂练习'),
  review:()=>startQuiz(reviewSet().slice(0,20).map(q=>q.id),'错题与间隔复习'),
  journalquiz:v=>startQuiz(v.split(','),'回顾练习'),
  analysis:explainHistory,

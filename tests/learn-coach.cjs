@@ -5,6 +5,43 @@ const {chromium}=require('playwright');
 const root=process.argv[2]?path.resolve(process.argv[2]):path.join(__dirname,'..','static');
 const base='http://learn.test/learn/';
 
+async function checkConcepts(p){
+ for(const [folder,id,correct,caption] of [
+  ['chemistry','mole',3,'上排 6 个氧原子，下排 9 个'],['math','chain',2,'6.1 cm²/cm'],['physics','centripetal',1,'拉力提供向心力']
+ ]){
+  await p.goto(base+folder+'/#lesson/'+id);
+  await p.click('.concept-switch button:last-child');
+  assert((await p.innerText('.concept-frame:visible p')).includes(caption));
+  await p.click('.concept-board summary');
+  assert(await p.locator('.concept-board details p').isVisible());
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.click('[data-act=lessonquiz]');
+  assert.equal(await p.locator('.answergrid button').count(),3);
+  assert.equal(await p.locator('.law-guide,.concept-board,.retell').count(),0);
+  await p.click('[data-act=hint]');
+  assert.equal(await p.locator('.hintbox .formula').count(),0);
+  await p.click(`[data-act=answer][data-v="${correct}"]`);
+  await p.click('[data-act=judge]');
+  assert.equal(await p.locator('#feedback .retell details[open]').count(),0);
+  await p.click('#feedback .retell summary');
+  assert(await p.locator('#feedback .retell details[open]').isVisible());
+  await p.click('#feedback.positive .law-review summary');
+  assert(await p.locator('#feedback .law-notes').isVisible());
+  await p.click('.submitrow a');
+  assert.match(await p.innerText('#testlist .subtle'),/1 \/ 3/);
+  await p.click('.old-practice summary');
+  await p.click(`.old-practice .qtext[data-v="${id}-1"]`);
+  assert(await p.locator('#entry').isVisible());
+ }
+ await p.goto(base+'chemistry/#lesson/sodium');
+ await p.click('.qtext[data-v="sodium-3"]');
+ await p.fill('#entry','0.4');
+ await p.click('.mole-bridge a');
+ await p.waitForSelector('.concept-board');
+ await p.goBack();await p.reload();
+ assert.equal(await p.inputValue('#entry'),'0.4');
+}
+
 async function check(browser,width,height){
  const p=await browser.newPage({offline:true,reducedMotion:'reduce',viewport:{width,height}});
  const errors=[];
@@ -99,9 +136,10 @@ async function check(browser,width,height){
  await p.reload();await p.waitForSelector('#feedback .law-review');
  await p.click('[data-act=nextquiz]');
  assert.match(await p.innerText('.taskcard h1'),/圆环/);
+ await checkConcepts(p);
  assert.deepEqual(errors,[]);
  await p.close();
- console.log(`${width}×${height} 作业往返、试用隔离、公式检索、演示、错答推理和返回续答通过`);
+ console.log(`${width}×${height} 作业往返、试用隔离、公式检索、三科图解与辨析、选练、错答推理和返回续答通过`);
 }
 
 (async()=>{

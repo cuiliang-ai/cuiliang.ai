@@ -253,6 +253,34 @@ kbd{border:1px solid #dce3ea;border-radius:5px;padding:2px 6px;font:12px var(--n
 .support-sketch{margin:18px auto 0;text-align:center;max-width:470px}
 .support-sketch svg{display:block;width:100%;font:600 15px var(--font);text-anchor:middle}
 .support-sketch figcaption{font-size:14px;color:#46627c;line-height:1.65}
+.concept-board{margin:20px 0 0;padding:18px 20px 8px;background:#f6faf9;border:1px solid #cee3df;border-radius:15px;break-inside:avoid}
+.concept-board figcaption{font-size:18px;font-weight:700;color:#123e40}
+.lecture .concept-board p,.lecture .legacy-credit{font-size:15px;line-height:1.75;margin:5px 0 9px}
+.concept-switch{display:flex;gap:4px;flex-wrap:wrap;margin:12px 0 9px}
+.concept-switch button{color:#205858;border-radius:8px;background:#e3efec;min-height:42px;padding:7px 14px;font:600 15px var(--num);text-align:center}
+.concept-switch button:hover{background:#d0e7e1}
+.concept-switch button[aria-pressed=true]{color:white;background:#116860}
+.concept-frame{display:grid;align-items:center;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px}
+.concept-frame svg{display:block;width:100%;max-width:415px;margin:auto;font:600 16px var(--num);text-anchor:middle;fill:#203951;background-color:white;background-image:radial-gradient(#d9e6e4 0.85px,transparent 1px);background-size:16px 16px;border-radius:10px}
+.concept-board details{margin-top:10px;border-top:1px solid #d2e4de}
+.concept-board summary,.old-practice summary{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:45px;padding:7px 0;font-weight:600;color:#08685b}
+.old-practice summary{font-size:14px;color:var(--blue)}
+.retell{margin-top:16px;border-top:1px solid #294c5029;padding-top:14px;color:var(--ink);line-height:1.8}
+.retell p{margin:4px 0;color:var(--ink)}
+.retell summary{display:flex;align-items:center;gap:6px;min-height:40px;color:#08685b;font-size:14px;font-weight:600}
+.retell+.law-review{margin-top:4px}
+.mole-bridge{margin:16px 0;padding:12px 16px;background:#eef8f5;border-left:3px solid #178673;color:#294c50;line-height:1.8}
+.mole-bridge strong{margin-right:6px;color:#076454}
+.mole-bridge a{display:inline-flex;vertical-align:middle;font-size:14px}
+@media(max-width:1100px){
+ .concept-frame{grid-template-columns:1fr;gap:4px}
+}
+@media(max-width:550px){
+ .concept-board{margin:16px -6px 0;padding:12px 10px 4px}
+ .concept-switch button{flex:auto;padding:6px;font-size:14px}
+ .concept-frame svg{font-size:17px}
+ .concept-board summary,.lecture .concept-board p,.mole-bridge{font-size:14px}
+}
 @media(max-width:600px){
  .lecture .law-guide{font-size:15px;padding:14px 12px}
  .law-guide .formula{font-size:17px}
